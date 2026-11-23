@@ -53,6 +53,9 @@ export function Join({ code, state, onJoined, onError, blocked = null }: JoinPro
   const [health, setHealth] = useState({ spotify: false, search: true, spotsLeft: 0 });
   const [builder, setBuilder] = useState<"picks" | "export" | "statsfm" | null>(null);
   const [showSpotify, setShowSpotify] = useState(false);
+  // P4d testing 11/22: joining scored 3.8/5, two of five testers gave it a 2.
+  // One default path in, the rest behind this toggle.
+  const [more, setMore] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -281,22 +284,34 @@ export function Join({ code, state, onJoined, onError, blocked = null }: JoinPro
                   />
                 ) : (
                   <div className="flex flex-col gap-3">
-                    <SourceButton
-                      disabled={busy}
-                      onClick={() => needName(() => setBuilder("statsfm"))}
-                      title="Connect Spotify"
-                      line="Through stats.fm, free. About a minute the first time, one tap after."
-                      primary
-                    />
                     {health.search && (
                       <SourceButton
                         disabled={busy}
                         onClick={() => needName(() => setBuilder("picks"))}
                         title="Quick picks"
-                        line="No account needed. Search and pick your top artists and songs."
+                        line="No account needed. Pick a few artists and songs you love, about a minute."
+                        primary
                       />
                     )}
-                    {health.search && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      aria-expanded={more || !health.search}
+                      onClick={() => setMore(!more)}
+                      className="press caps self-start text-[13px] underline underline-offset-4 opacity-80 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-cream disabled:opacity-40"
+                    >
+                      {more ? "Fewer ways to join" : "More ways to join"}
+                    </button>
+                    {(more || !health.search) && (
+                      <SourceButton
+                        disabled={busy}
+                        onClick={() => needName(() => setBuilder("statsfm"))}
+                        title="Connect Spotify"
+                        line="Through stats.fm, free. About a minute the first time, one tap after."
+                        primary={!health.search}
+                      />
+                    )}
+                    {more && health.search && (
                       <SourceButton
                         disabled={busy}
                         onClick={() => needName(() => setBuilder("export"))}
@@ -304,7 +319,7 @@ export function Join({ code, state, onJoined, onError, blocked = null }: JoinPro
                         line="Your real year of listening, read on this phone. Most accurate."
                       />
                     )}
-                    {health.spotify && (
+                    {more && health.spotify && (
                       <button
                         type="button"
                         disabled={busy}
