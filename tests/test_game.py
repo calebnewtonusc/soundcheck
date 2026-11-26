@@ -1,5 +1,6 @@
 import json
 import random
+import re
 
 from backend.game import Room, awards, build_questions, new_code
 from backend.samples import SAMPLES, sample_profile
@@ -208,3 +209,59 @@ def test_statsfm_handles():
     assert handle_from("@caleb_n") == "caleb_n"
     assert handle_from("not a handle!") is None
     assert handle_from("<script>") is None
+
+
+def _repeats(qs, profiles_by_id):
+    """Pairs of questions a player would call the same question asked twice.
+
+    Independent of the builder's own identity check: two "who" questions
+    with the same answer that both name the same song or artist, two
+    "pick" questions about the same person with the same right answer, or
+    two identical texts.
+    """
+    artists = set()
+    for p in profiles_by_id.values():
+        for k in ("top_artists_short", "top_artists_long"):
+            artists |= {a["name"] for a in p.get(k, [])}
+
+    def topic(text):
+        # A quoted song is what a song question is about; otherwise the artist it names.
+        song = re.findall("“([^”]+)”", text)
+        return ("song", song[0]) if song else ("artist", frozenset(a for a in artists if a in text))
+    out = []
+    quiz = [q for q in qs if q.kind != "song"]
+    for i, a in enumerate(quiz):
+        for b in quiz[i + 1:]:
+            if a.text == b.text:
+                out.append((a.text, b.text))
+            elif a.kind == b.kind == "who" and set(a.correct) == set(b.correct):
+                ta, tb = topic(a.text), topic(b.text)
+                if ta == tb and (ta[0] == "song" or ta[1]):
+                    out.append((a.text, b.text))
+            elif a.kind == b.kind == "pick" and sorted(a.subjects) == sorted(b.subjects):
+                ra = {o["label"] for o in a.options if o["id"] in a.correct}
+                rb = {o["label"] for o in b.options if o["id"] in b.correct}
+                if ra == rb:
+                    out.append((a.text, b.text))
+    return out
+
+
+def test_no_question_twice_in_a_game():
+    # P4d playtest 2026-11-22: a tester saw the same question twice. Fuzz
+    # every mode, room size and length and check each game, Soundtrack included.
+    from backend.game import LENGTHS, MODES
+    bad = []
+    for n in (2, 3, 4, 5):
+        for mode in MODES:
+            for length in LENGTHS:
+                for seed in range(8):
+                    room = Room(code="T")
+                    for s in SAMPLES[:n]:
+                        room.add_player(s["name"], sample_profile(s), "sample")
+                    room.settings(length=length, mode=mode)
+                    qs = room.prepare(rng=random.Random(seed))
+                    texts = [q.text for q in qs]
+                    assert len(texts) == len(set(texts)), texts
+                    profs = {pid: p.profile for pid, p in room.players.items()}
+                    bad += _repeats(qs, profs)
+    assert not bad, bad[:5]

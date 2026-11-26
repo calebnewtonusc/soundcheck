@@ -143,6 +143,10 @@ class Question:
     image: str | None = None  # the album or artist the question is about
     options: list[dict] = field(default_factory=list)  # for "pick": {id, label, sub, image}
     tags: list[str] = field(default_factory=list)  # themed modes this question suits
+    # The song, artist or genre the question turns on. Two "who" questions
+    # with the same topic and the same answer read as one question asked
+    # twice, however differently they're worded.
+    topic: str = ""
 
 
 def _track_label(t: dict) -> dict:
@@ -178,64 +182,90 @@ def _pick(options_right: list[dict], decoys: list[dict], rng: random.Random, n: 
 Holds = Callable[[dict], bool]
 
 
-def _who(pid: str, name: str, s: dict, st: dict[str, dict]) -> list[tuple[str, str, Holds, str, str | None]]:
-    """Each candidate: (category, text, holds(stats), explanation, image)."""
-    out: list[tuple[str, str, Holds, str, str | None]] = []
+def _song_topic(t: dict) -> str:
+    return f"song:{t['name'].lower()}|{t['artist'].lower()}"
+
+
+def _artist_topic(name: str) -> str:
+    return f"artist:{name.lower()}"
+
+
+def _identity(q: Question) -> tuple:
+    """What makes two questions the same question to the people playing.
+
+    P4d playtest, 2026-11-22: a tester saw the same question twice in one
+    game. Texts were already unique; the repeats were rewordings with the
+    same answer ("Who's the biggest Frank Ocean fan?" then "Whose top 8
+    songs include 4 by Frank Ocean?", in 179 of 480 fuzzed sample games), so a "who"
+    question is its answer plus its topic, and a "pick" question is who
+    it's about plus its right answer.
+    """
+    if q.kind == "who":
+        return ("who", frozenset(q.correct), q.topic or q.text)
+    if q.kind == "pick":
+        right = sorted(str(o["label"]).lower() for o in q.options if o["id"] in q.correct)
+        return ("pick", tuple(sorted(q.subjects)), tuple(right))
+    return (q.kind, q.text)
+
+
+def _who(pid: str, name: str, s: dict, st: dict[str, dict]) -> list[tuple[str, str, Holds, str, str | None, str]]:
+    """Each candidate: (category, text, holds(stats), explanation, image, topic)."""
+    out: list[tuple[str, str, Holds, str, str | None, str]] = []
     q = "“"
     e = "”"
     if s["top_song"]:
         t = s["top_song"]
         out.append(("songs", f"Whose #1 song this month is {q}{t['name']}{e} by {t['artist']}?",
                     lambda x, t=t: x["top_song"] is not None and _key(x["top_song"]) == _key(t),
-                    f"{name}'s most played track of the last 4 weeks.", t.get("image")))
+                    f"{name}'s most played track of the last 4 weeks.", t.get("image"), _song_topic(t)))
     if s["song_of_year"] and (not s["top_song"] or _key(s["song_of_year"]) != _key(s["top_song"])):
         t = s["song_of_year"]
         out.append(("songs", f"Whose most played song of all time is {q}{t['name']}{e}?",
                     lambda x, t=t: x["song_of_year"] is not None and _key(x["song_of_year"]) == _key(t),
-                    f"{t['name']} by {t['artist']} is {name}'s all-time #1.", t.get("image")))
+                    f"{t['name']} by {t['artist']} is {name}'s all-time #1.", t.get("image"), _song_topic(t)))
     if s["loop_track"] and s["loop_count"] >= 3:
         t, n = s["loop_track"], s["loop_count"]
         out.append(("songs", f"Who played {q}{t['name']}{e} {n} times in their last {s['recent_total']} plays?",
                     lambda x, t=t, n=n: x["loop_track"] is not None and _key(x["loop_track"]) == _key(t) and x["loop_count"] == n,
-                    f"{name} has it on repeat: {n} of their last {s['recent_total']} plays.", t.get("image")))
+                    f"{name} has it on repeat: {n} of their last {s['recent_total']} plays.", t.get("image"), _song_topic(t)))
     if s["stayer"] and s["top_song"] and _key(s["stayer"]) != _key(s["top_song"]):
         t = s["stayer"]
         out.append(("songs", f"Whose all-time favorite {q}{t['name']}{e} is still in their top 10 this month?",
                     lambda x, t=t: _key(t) in x["track_keys"],
-                    f"{t['name']} is in {name}'s top 10 this month and of all time.", t.get("image")))
+                    f"{t['name']} is in {name}'s top 10 this month and of all time.", t.get("image"), _song_topic(t)))
     if s["top_artist_year"]:
         a = s["top_artist_year"]
         out.append(("artists", f"Whose #1 artist of all time is {a['name']}?",
                     lambda x, a=a: x["top_artist_year"] is not None and x["top_artist_year"]["name"] == a["name"],
-                    f"{a['name']} is {name}'s all-time #1 artist.", a.get("image")))
+                    f"{a['name']} is {name}'s all-time #1 artist.", a.get("image"), _artist_topic(a["name"])))
     others = [o for opid, o in st.items() if opid != pid]
     unique = [a for a in s["top10_long"] if all(a not in o["artist_names"] for o in others)]
     if unique:
         a = s["artists_by_name"][unique[0]]
         out.append(("artists", f"Who's the only one here with {a['name']} in their top artists?",
                     lambda x, a=a: a["name"] in x["top10_long"],
-                    f"Nobody else in the room has {a['name']} anywhere in their top 20.", a.get("image")))
+                    f"Nobody else in the room has {a['name']} anywhere in their top 20.", a.get("image"), _artist_topic(a["name"])))
     m = s["top_artist_month"]
     if m and m["name"] not in s["top10_long"] and not s["picked"]:
         out.append(("artists", f"Who's in a brand new {m['name']} phase?",
                     lambda x, m=m: x["top_artist_month"] is not None and x["top_artist_month"]["name"] == m["name"] and m["name"] not in x["top10_long"],
-                    f"{m['name']} is {name}'s #1 this month and isn't in their all-time top 10.", m.get("image")))
+                    f"{m['name']} is {name}'s #1 this month and isn't in their all-time top 10.", m.get("image"), _artist_topic(m["name"])))
     if s["top_genre"]:
         g = s["top_genre"]
         out.append(("genre", f"Whose top genre is {g}?", lambda x, g=g: x["top_genre"] == g,
-                    f"{g} runs through more of {name}'s top artists than anything else.", None))
+                    f"{g} runs through more of {name}'s top artists than anything else.", None, f"genre:{g.lower()}"))
     if s["loyal_n"] >= 3:
         a, n, tot = s["loyal_artist"], s["loyal_n"], s["loyal_total"]
         img = (s["artists_by_name"].get(a) or {}).get("image")
         out.append(("genre", f"Whose top {tot} songs this month include {n} by {a}?",
                     lambda x, a=a, n=n: x["loyal_artist"] == a and x["loyal_n"] == n,
-                    f"{name} is loyal: {n} of their top {tot} tracks are {a}.", img))
+                    f"{name} is loyal: {n} of their top {tot} tracks are {a}.", img, _artist_topic(a)))
     if s["late_track"] and s["late_plays"] >= 2:
         t, n = s["late_track"], s["late_plays"]
         hour = t["hour"] or 12
         out.append(("genre", f"Who was playing {q}{t['name']}{e} at {hour} AM?",
                     lambda x, t=t: x["late_track"] is not None and _key(x["late_track"]) == _key(t),
-                    f"{name} is a night owl: {n} of their last {s['recent_total']} plays came between midnight and 5 AM.", t.get("image")))
+                    f"{name} is a night owl: {n} of their last {s['recent_total']} plays came between midnight and 5 AM.", t.get("image"), _song_topic(t)))
     return out
 
 
@@ -327,7 +357,7 @@ def _fans(st: dict[str, dict], names: dict[str, str], rng: random.Random) -> lis
         out.append(Question("artists", "who", f"Who's the biggest {artist} fan in the room?", [top], [top],
                             f"{artist} sits at #{rank} in {names[top]}'s top artists"
                             + (f", plus {plays} of their last {s['recent_total']} plays." if plays else ", higher than anyone else here."),
-                            art.get("image"), tags=["wrapped", "genres", "classic"]))
+                            art.get("image"), tags=["wrapped", "genres", "classic"], topic=_artist_topic(artist)))
         if len(out) >= 3:
             break
     rng.shuffle(out)
@@ -431,11 +461,11 @@ def build_questions(profiles: dict[str, dict], names: dict[str, str], n: int = D
     st = {pid: stats(p) for pid, p in profiles.items()}
     pools: dict[str, list[Question]] = {c: [] for c in CATEGORIES}
     for pid, s in st.items():
-        for cat, text, holds, explain, image in _who(pid, names[pid], s, st):
+        for cat, text, holds, explain, image, topic in _who(pid, names[pid], s, st):
             correct = [q for q, qs in st.items() if holds(qs)]
             if pid not in correct or len(correct) == len(st):
                 continue
-            pools[cat].append(Question(cat, "who", text, [pid], correct, explain, image))
+            pools[cat].append(Question(cat, "who", text, [pid], correct, explain, image, topic=topic))
         for q in _picks(pid, names[pid], s, st, rng):
             pools[q.category].append(q)
     if len(st) >= 3:
@@ -455,6 +485,8 @@ def build_questions(profiles: dict[str, dict], names: dict[str, str], n: int = D
     # Texts this group has already seen: a weekly group shouldn't get last
     # week's questions back while fresh ones exist.
     seen: set[str] = set(skip or ())
+    # Within one game, no question twice, however it's worded.
+    used: set[tuple] = set()
     last_kind = ""
     total = 0
     per_template: Counter = Counter()
@@ -465,11 +497,12 @@ def build_questions(profiles: dict[str, dict], names: dict[str, str], n: int = D
         while themed and total < n:
             themed.sort(key=lambda q: sum(subject_count[s] for s in q.subjects))
             q = themed.pop(0)
-            if q.text in seen or per_template[_template(q, names)] >= MAX_PER_TEMPLATE:
+            if q.text in seen or _identity(q) in used or per_template[_template(q, names)] >= MAX_PER_TEMPLATE:
                 continue
             per_template[_template(q, names)] += 1
             pools[q.category].remove(q)
             seen.add(q.text)
+            used.add(_identity(q))
             for x in q.subjects:
                 subject_count[x] += 1
             chosen[q.category].append(q)
@@ -483,10 +516,11 @@ def build_questions(profiles: dict[str, dict], names: dict[str, str], n: int = D
             # The mode's own questions first, then spread the spotlight.
             pool.sort(key=lambda q: (mode not in q.tags, sum(subject_count[s] for s in q.subjects), q.kind == last_kind))
             q = pool.pop(0)
-            if q.text in seen or per_template[_template(q, names)] >= MAX_PER_TEMPLATE:
+            if q.text in seen or _identity(q) in used or per_template[_template(q, names)] >= MAX_PER_TEMPLATE:
                 continue
             per_template[_template(q, names)] += 1
             seen.add(q.text)
+            used.add(_identity(q))
             for s in q.subjects:
                 subject_count[s] += 1
             last_kind = q.kind

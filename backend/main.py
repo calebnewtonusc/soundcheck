@@ -556,8 +556,12 @@ async def start(code: str, body: Who):
         quiz = [q for q in questions if q.kind != "song"]
         texts = [q.text for q in quiz]
         keep = [[e for e in entities if e in t] + re.findall(r"\d+", t) for t in texts]
+        used = set(texts)
         for q, t in zip(quiz, await ai.reword(texts, names, keep)):
-            q.text = t
+            # Two rewrites that land on the same words would read as a repeat.
+            if t != q.text and t not in used:
+                used.add(t)
+                q.text = t
     return _act(room, lambda: room.begin(questions), body.pid)
 
 
