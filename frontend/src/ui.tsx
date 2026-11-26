@@ -223,3 +223,68 @@ export function Art({ src, alt, className = "", round = false }: { src: string |
     </div>
   );
 }
+
+// Long enough to read two short sentences, short enough not to stall the
+// room. Guessed, never measured. The drain bar's [animation-duration:6s]
+// matches it.
+export const RULES_SECONDS = 6;
+
+/**
+ * How a round works, in two sentences, before its first question. P4d
+ * playtest (2026-11-22/23): testers asked what to do at the start of each
+ * round type. It moves on by itself after RULES_SECONDS or on "Got it".
+ */
+export function RulesCard({
+  tone,
+  title,
+  lines,
+  onClose,
+}: {
+  tone: "blue" | "mustard";
+  title: string;
+  lines: string[];
+  onClose: () => void;
+}) {
+  const dark = tone === "mustard";
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="rules-title"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-app/80 p-4 backdrop-blur-sm"
+      onKeyDown={(e) => e.key === "Escape" && onClose()}
+    >
+      <div
+        className={`rise grain relative w-full max-w-md overflow-hidden rounded-[22px] p-6 sm:p-8 ${PANELS[tone]}`}
+      >
+        <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.08em] opacity-80">
+          <Star className="h-4 w-4" /> HOW THIS ROUND WORKS
+        </p>
+        <h2
+          id="rules-title"
+          className="display mt-3 text-[clamp(34px,8vw,52px)] leading-[0.95]"
+        >
+          {title}
+        </h2>
+        <div className="mt-4 flex flex-col gap-2 font-ui text-[17px] leading-snug">
+          {lines.map((l) => (
+            <p key={l}>{l}</p>
+          ))}
+        </div>
+        <Button
+          // A dialog moves focus to its one action.
+          autoFocus
+          tone={dark ? "ink" : "cream"}
+          onClick={onClose}
+          className="mt-6 w-full"
+        >
+          Got it <span aria-hidden>&rarr;</span>
+        </Button>
+        <span
+          aria-hidden
+          className={`drain absolute inset-x-0 bottom-0 h-1 [animation-duration:6s] ${dark ? "bg-ink" : "bg-cream"}`}
+        />
+      </div>
+    </div>
+  );
+}

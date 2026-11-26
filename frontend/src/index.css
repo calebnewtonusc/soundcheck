@@ -158,10 +158,22 @@ progress.timer::-moz-progress-bar {
   background: var(--color-cream);
 }
 
+/* The rules card drains a bar while it waits to move on by itself. */
+.drain {
+  transform-origin: left center;
+  animation: drain linear both;
+}
+@keyframes drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .spin-slow,
   .rise,
-  .swing {
+  .swing,
+  .drain {
     animation: none;
   }
 }

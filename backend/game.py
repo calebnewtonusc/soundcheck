@@ -1129,6 +1129,12 @@ class Room:
             out["season"] = {"games": season["games"], "table": season["table"][:1]}
         return out
 
+    def _round_start(self) -> bool:
+        """The first question of the quiz or of the Soundtrack rounds, where the rules card shows."""
+        if self.qi == 0:
+            return True
+        return self.questions[self.qi].kind == "song" and self.questions[self.qi - 1].kind != "song"
+
     def _song_view(self, q: Question, me: str | None) -> dict:
         secs = self._secs()
         voting = self.step == "vote"
@@ -1157,6 +1163,7 @@ class Room:
             "about_me": me in q.subjects,
             "my_answer": mine[0] if mine else None,
             "waiting_on": waiting,
+            "round_start": self._round_start(),
         }
 
     @locked
@@ -1195,6 +1202,7 @@ class Room:
                 "about_me": me in q.subjects,
                 "my_answer": mine[0] if mine else None,
                 "waiting_on": sum(1 for pid in self.players if pid not in self.answers and pid not in q.subjects),
+                "round_start": self._round_start(),
             }
         if self.phase == "reveal" and q and q.kind == "song":
             out["reveal"] = {"correct": q.correct, "subjects": q.subjects, "explain": q.explain, "picks": {},

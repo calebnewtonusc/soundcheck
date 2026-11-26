@@ -1,7 +1,17 @@
 import { useEffect, useState } from "react";
 import { REACTIONS, type Option, type Player, type RoomState, type Track } from "./api";
 import { SongRound } from "./Soundtrack";
-import { Art, Avatar, Button, Page, Slide, Star, Wordmark } from "./ui";
+import {
+  Art,
+  Avatar,
+  Button,
+  Page,
+  RULES_SECONDS,
+  RulesCard,
+  Slide,
+  Star,
+  Wordmark,
+} from "./ui";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -23,8 +33,55 @@ type Props = {
 };
 
 export function Game(props: Props) {
-  if (props.state.question?.kind === "song") return <SongRound {...props} />;
-  return <Quiz {...props} />;
+  return (
+    <>
+      {props.state.question?.kind === "song" ? (
+        <SongRound {...props} />
+      ) : (
+        <Quiz {...props} />
+      )}
+      <RoundRules state={props.state} />
+    </>
+  );
+}
+
+const RULES = {
+  quiz: {
+    title: "Stats Quiz",
+    lines: [
+      "Every question is about someone in this room and what they listen to.",
+      "Right answers score, faster ones score more, and each question waits until everyone's in.",
+    ],
+  },
+  song: {
+    title: "Soundtrack",
+    lines: [
+      "Pick a song from your own music that fits the moment.",
+      "Then everyone votes on the picks without knowing whose is whose.",
+    ],
+  },
+};
+
+/** Shown at the first question of each round type, gone after RULES_SECONDS or on tap. */
+function RoundRules({ state }: { state: RoomState }) {
+  const q = state.question;
+  const [closed, setClosed] = useState<number | null>(null);
+  if (!q || !q.round_start || state.phase !== "question") return null;
+  const song = q.kind === "song";
+  if (song && q.step !== "pick") return null;
+  // Server time, so a phone that reloads mid-round doesn't get it again.
+  if (closed === q.index || q.seconds - q.time_left >= RULES_SECONDS)
+    return null;
+  const r = song ? RULES.song : RULES.quiz;
+  return (
+    <RulesCard
+      key={q.index}
+      tone={song ? "mustard" : "blue"}
+      title={r.title}
+      lines={r.lines}
+      onClose={() => setClosed(q.index)}
+    />
+  );
 }
 
 function Quiz({ state, isHost, onAnswer, onNext, onReact }: Props) {

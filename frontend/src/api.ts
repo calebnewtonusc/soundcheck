@@ -80,6 +80,8 @@ export type RoomState = {
     about_me: boolean;
     my_answer: string | null;
     waiting_on: number;
+    // First question of the quiz or of Soundtrack: the rules card shows.
+    round_start?: boolean;
   };
   reveal?: {
     correct: string[];

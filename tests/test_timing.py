@@ -127,3 +127,16 @@ def test_view_reports_when_the_question_really_closes():
     room, players = quiz_room()
     v = room.view(players[0].id)["question"]
     assert v["time_left"] <= v["seconds"] < v["closes_in"] <= ANSWER_FALLBACK
+
+
+def test_rules_card_flags_the_first_question_of_each_round_type():
+    room, players = quiz_room(3)
+    flags = []
+    while room.phase != "report":
+        v = room.view(players[0].id)["question"]
+        flags.append((v["kind"], v["round_start"]))
+        room.next()
+        room.next()
+    starts = [i for i, (_, f) in enumerate(flags) if f]
+    first_song = next(i for i, (k, _) in enumerate(flags) if k == "song")
+    assert starts == [0, first_song]
