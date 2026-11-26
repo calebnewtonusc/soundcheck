@@ -459,6 +459,10 @@ function Ballot({
   enabled: boolean;
   note: string;
 }) {
+  // P4d playtest (2026-11-22/23): testers couldn't hear the picks before
+  // voting. A Spotify embed per pick, one open at a time; the track id says
+  // nothing about who picked it.
+  const [playing, setPlaying] = useState<string | null>(null);
   return (
     <div className="flex flex-col gap-3">
       <p className="font-mono text-[12px] leading-relaxed text-paper/75">
@@ -469,7 +473,7 @@ function Ballot({
         aria-label="Vote for the best pick"
       >
         {options.map((o) => (
-          <li key={o.id}>
+          <li key={o.id} className="flex flex-col gap-1.5">
             <SongTile
               t={{ name: o.label, artist: o.sub, image: o.image }}
               selected={selected === o.id}
@@ -477,6 +481,30 @@ function Ballot({
               onClick={() => onSelect(o.id)}
               tag={o.mine ? "YOURS" : undefined}
             />
+            {o.track_id ? (
+              playing === o.id ? (
+                <iframe
+                  title={`Preview of ${o.label} by ${o.sub}`}
+                  src={`https://open.spotify.com/embed/track/${o.track_id}?theme=0`}
+                  className="h-[80px] w-full rounded-[12px]"
+                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                  loading="lazy"
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setPlaying(o.id)}
+                  aria-label={`Hear ${o.label} by ${o.sub}`}
+                  className="press self-start rounded-full border border-line px-3.5 py-1.5 font-mono text-[12px] text-paper/85 hover:border-mute focus-visible:outline-2 focus-visible:outline-cream"
+                >
+                  Hear it
+                </button>
+              )
+            ) : (
+              <span className="px-1 font-mono text-[11px] text-mute">
+                No preview for this one
+              </span>
+            )}
           </li>
         ))}
       </ul>
