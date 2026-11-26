@@ -42,6 +42,16 @@ CATEGORIES = ["songs", "artists", "genre"]
 MODES = ("classic", "wrapped", "roadtrip", "decades", "genres")
 # Road trips get longer to answer: someone is driving, phones get passed.
 MODE_SECONDS = {"roadtrip": 30}
+# The countdown above is the speed bonus window, not a deadline. P4d playtest
+# (10 players, 2026-11-22/23): timing felt rushed, so a question stays open
+# until everyone still in the room has answered. This fallback only keeps
+# one AFK phone from freezing the game; the host can reveal sooner. 90s is
+# guessed, never measured: long enough that nobody present gets cut off.
+ANSWER_FALLBACK = 90
+# A phone polls once a second. One not heard from in this long has left or
+# locked its screen, so the round stops waiting on it. Guessed, never measured:
+# 3x a slow dorm WiFi reconnect.
+AWAY_SECONDS = 15
 REACTIONS = ("CALLED IT", "NO WAY", "SUS", "RESPECT")
 # Enough memory for about two months of weekly 12-question games.
 MAX_ASKED = 120
@@ -615,6 +625,7 @@ class Room:
     song_options: list[dict] = field(default_factory=list)  # anonymous vote options
     song_owner: dict[str, str] = field(default_factory=dict)  # option id -> pid
     song_result: dict = field(default_factory=dict)  # what the reveal shows
+    last_seen: dict[str, float] = field(default_factory=dict)  # pid -> last poll or action
     touched: float = field(default_factory=time.time)
     version: int = 0
     lock: threading.RLock = field(default_factory=threading.RLock, repr=False, compare=False)
@@ -722,6 +733,20 @@ class Room:
         else:
             mine.append(entry)
         self.version += 1
+
+    # --- presence ---------------------------------------------------------
+    def seen(self, pid: str, now: float | None = None) -> None:
+        if pid in self.players:
+            self.last_seen[pid] = now or time.time()
+
+    def _here(self, pid: str, now: float) -> bool:
+        """Still in the room. A player never heard from counts as here."""
+        p = self.players.get(pid)
+        if not p:
+            return False
+        if p.is_bot or pid not in self.last_seen:
+            return True
+        return now - self.last_seen[pid] <= AWAY_SECONDS
 
     # --- flow -------------------------------------------------------------
     @locked
@@ -885,7 +910,8 @@ class Room:
                 if now >= at and pid not in self.song_picks:
                     self.song_picks[pid] = track
                     changed = True
-            if all(pid in self.song_picks for pid in self._pickers(q)) or now - self.started_at >= st_round.PICK_SECONDS:
+            if all(pid in self.song_picks or not self._here(pid, now) for pid in self._pickers(q)) \
+                    or now - self.started_at >= st_round.PICK_FALLBACK:
                 self._open_vote()
             elif changed:
                 self.version += 1
@@ -895,7 +921,7 @@ class Room:
                 self.answers[pid] = [pick, at]
                 changed = True
         voters = [v for v in self._voters(q) if any(self.song_owner[o] != v for o in self.song_owner)]
-        if all(v in self.answers for v in voters) or now - self.started_at >= st_round.VOTE_SECONDS:
+        if all(v in self.answers or not self._here(v, now) for v in voters) or now - self.started_at >= st_round.VOTE_FALLBACK:
             self._reveal_song()
         elif changed:
             self.version += 1
@@ -956,8 +982,8 @@ class Room:
                 self.answers[pid] = [pick, at]
                 changed = True
         q = self.questions[self.qi]
-        everyone_in = all(pid in self.answers or pid in q.subjects for pid in self.players)
-        if everyone_in or now - self.started_at >= self.seconds:
+        everyone_in = all(pid in self.answers or pid in q.subjects or not self._here(pid, now) for pid in self.players)
+        if everyone_in or now - self.started_at >= max(ANSWER_FALLBACK, self.seconds):
             self._reveal()
         elif changed:
             self.version += 1
@@ -1127,6 +1153,7 @@ class Room:
             "can_vote": bool(me) and voting and me in self._voters(q),
             "seconds": secs,
             "time_left": max(0, round(secs - (time.time() - self.started_at))),
+            "closes_in": max(0, round((st_round.VOTE_FALLBACK if voting else st_round.PICK_FALLBACK) - (time.time() - self.started_at))),
             "about_me": me in q.subjects,
             "my_answer": mine[0] if mine else None,
             "waiting_on": waiting,
@@ -1164,6 +1191,7 @@ class Room:
                 "text": q.text, "image": q.image, "options": q.options,
                 "seconds": self.seconds,
                 "time_left": max(0, round(self.seconds - (time.time() - self.started_at))),
+                "closes_in": max(0, round(max(ANSWER_FALLBACK, self.seconds) - (time.time() - self.started_at))),
                 "about_me": me in q.subjects,
                 "my_answer": mine[0] if mine else None,
                 "waiting_on": sum(1 for pid in self.players if pid not in self.answers and pid not in q.subjects),

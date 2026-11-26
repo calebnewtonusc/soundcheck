@@ -140,6 +140,9 @@ def test_bots_pick_and_vote_on_their_own():
     room._tick(now=room.started_at + 60)
     assert room.step == "vote" and len(room.song_picks) == 3
     room._tick(now=room.started_at + 60)
+    # The bots have voted; the human hasn't, so the vote waits for them.
+    assert room.phase == "question" and len(room.answers) == 2
+    room._tick(now=room.started_at + soundtrack.VOTE_FALLBACK + 1)
     assert room.phase == "reveal"
 
 

@@ -87,7 +87,7 @@ def play(seed: int) -> Room:
                 if rng.random() < 0.5:
                     room.next()
                 else:
-                    room._tick(now=room.started_at + soundtrack.PICK_SECONDS + 1)
+                    room._tick(now=room.started_at + soundtrack.PICK_FALLBACK + 1)
             continue
         if room.step == "vote":
             opts = [o["id"] for o in room.song_options]
@@ -102,7 +102,7 @@ def play(seed: int) -> Room:
                 if rng.random() < 0.5:
                     room.next()
                 else:
-                    room._tick(now=room.started_at + soundtrack.VOTE_SECONDS + 1)
+                    room._tick(now=room.started_at + soundtrack.VOTE_FALLBACK + 1)
             continue
         raise AssertionError(f"song question in phase {room.phase} with step {room.step!r}")
     for p in room.players.values():

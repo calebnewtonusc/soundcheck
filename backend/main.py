@@ -344,6 +344,7 @@ def get_room(request: Request, code: str, pid: str = "", key: str = ""):
         # shares an IP and polls once a second each (load test, 2026-10-26:
         # 100 players from one address hit the old per-IP cap in a minute).
         room.touched = now
+        room.seen(pid, now)
         return room.view(pid)
     hits = lookups[_ip(request)]
     while hits and now - hits[0] > 60:
@@ -355,6 +356,7 @@ def get_room(request: Request, code: str, pid: str = "", key: str = ""):
 
 
 def _act(room: Room, fn, pid: str):
+    room.seen(pid)
     try:
         fn()
     except ValueError as e:

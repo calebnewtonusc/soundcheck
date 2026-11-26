@@ -99,10 +99,18 @@ function Quiz({ state, isHost, onAnswer, onNext, onReact }: Props) {
                 className="timer flex-1"
                 max={q.seconds}
                 value={reveal ? 0 : q.time_left}
-                aria-label={`${q.time_left} seconds left`}
+                aria-label={
+                  q.time_left > 0
+                    ? `${q.time_left} seconds left`
+                    : "Waiting for everyone"
+                }
               />
               <span className="tabular-nums">
-                {reveal ? "DONE" : `${pad(q.time_left)}S`}
+                {reveal
+                  ? "DONE"
+                  : q.time_left > 0
+                    ? `${pad(q.time_left)}S`
+                    : "NO RUSH"}
               </span>
             </div>
 

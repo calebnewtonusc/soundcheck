@@ -75,6 +75,8 @@ export type RoomState = {
     options: Option[];
     seconds: number;
     time_left: number;
+    // Seconds until the question closes even if someone hasn't answered.
+    closes_in?: number;
     about_me: boolean;
     my_answer: string | null;
     waiting_on: number;

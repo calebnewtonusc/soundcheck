@@ -23,8 +23,14 @@ import random
 import secrets
 from dataclasses import dataclass, field
 
+# The countdowns players see. Like the quiz, a step closes as soon as
+# everyone still here is in, and only these fallbacks close it on a clock
+# (P4d playtest, 2026-11-22/23: timing felt rushed). Fallbacks guessed,
+# never measured: picking takes a search, so it gets the longest.
 PICK_SECONDS = 40
 VOTE_SECONDS = 25
+PICK_FALLBACK = 120
+VOTE_FALLBACK = 90
 VOTE_POINTS = 100
 JUDGE_POINTS = 250
 DEEP_CUT_POINTS = 50
