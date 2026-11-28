@@ -30,7 +30,14 @@ from . import soundtrack as st_round
 QUESTION_SECONDS = 20
 LENGTHS = (5, 8, 12)
 DEFAULT_LENGTH = 8
-MAX_PLAYERS = 20
+# A whole class plays one room in the P4e demo (about 30 phones, 2026-11-30).
+# 20 turned players 21 to 25 away with "This room is full" in the 11/28 live
+# attack, so 40 leaves headroom for a section and its TA.
+MAX_PLAYERS = 40
+# The rules card covers the first question of a round for up to this long
+# (RULES_SECONDS in frontend/src/ui.tsx). The 11/28 attack found the speed
+# bonus clock running underneath it, so that question's window starts after.
+RULES_GRACE = 6
 # Points: 100 for a right answer plus up to 50 for speed. Whoever a question
 # is about gets 50 for every friend who got them right, so being known pays.
 BASE_POINTS = 100
@@ -615,6 +622,7 @@ class Room:
     questions: list[Question] = field(default_factory=list)
     qi: int = 0
     started_at: float = 0.0
+    grace: float = 0.0  # seconds of the speed window held back for the rules card
     answers: dict[str, list] = field(default_factory=dict)  # pid -> [choice, at]
     bot_plan: dict[str, list] = field(default_factory=dict)
     last_points: dict[str, int] = field(default_factory=dict)
@@ -736,8 +744,18 @@ class Room:
 
     # --- presence ---------------------------------------------------------
     def seen(self, pid: str, now: float | None = None) -> None:
-        if pid in self.players:
-            self.last_seen[pid] = now or time.time()
+        if pid not in self.players:
+            return
+        now = now or time.time()
+        self.last_seen[pid] = now
+        # Only the host can move a game on, so a host whose phone locked froze
+        # the room on a reveal (11/28 live attack). Whoever is still polling
+        # takes over once the host has been gone AWAY_SECONDS.
+        host = self.host_id
+        if (host != pid and self.phase != "lobby" and not self.players[pid].is_bot
+                and (host not in self.players or not self._here(host, now))):
+            self.host_id = pid
+            self.version += 1
 
     def _here(self, pid: str, now: float) -> bool:
         """Still in the room. A player never heard from counts as here."""
@@ -819,6 +837,7 @@ class Room:
             self._open_pick(q)
             return
         self.step = ""
+        self.grace = RULES_GRACE if self._round_start() else 0.0
         ids = self._option_ids(q)
         self.bot_plan = {}
         for pid, p in self.players.items():
@@ -1035,7 +1054,7 @@ class Room:
             ans = self.answers.get(pid)
             if ans and ans[0] in q.correct:
                 right += 1
-                left = max(0.0, self.seconds - (ans[1] - self.started_at))
+                left = min(self.seconds, max(0.0, self.seconds - (ans[1] - self.started_at - self.grace)))
                 points[pid] = BASE_POINTS + round(SPEED_POINTS * left / self.seconds)
                 p.streak += 1
                 p.right += 1
@@ -1197,7 +1216,8 @@ class Room:
                 "index": self.qi, "total": len(self.questions), "category": q.category, "kind": q.kind,
                 "text": q.text, "image": q.image, "options": q.options,
                 "seconds": self.seconds,
-                "time_left": max(0, round(self.seconds - (time.time() - self.started_at))),
+                "time_left": min(self.seconds, max(0, round(self.seconds - (time.time() - self.started_at - self.grace)))),
+                "elapsed": max(0, round(time.time() - self.started_at)),
                 "closes_in": max(0, round(max(ANSWER_FALLBACK, self.seconds) - (time.time() - self.started_at))),
                 "about_me": me in q.subjects,
                 "my_answer": mine[0] if mine else None,

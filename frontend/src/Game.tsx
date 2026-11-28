@@ -70,7 +70,7 @@ function RoundRules({ state }: { state: RoomState }) {
   const song = q.kind === "song";
   if (song && q.step !== "pick") return null;
   // Server time, so a phone that reloads mid-round doesn't get it again.
-  if (closed === q.index || q.seconds - q.time_left >= RULES_SECONDS)
+  if (closed === q.index || (q.elapsed ?? q.seconds - q.time_left) >= RULES_SECONDS)
     return null;
   const r = song ? RULES.song : RULES.quiz;
   return (
@@ -202,7 +202,7 @@ function Quiz({ state, isHost, onAnswer, onNext, onReact }: Props) {
 
             {q.kind === "who" ? (
               <ul
-                className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3"
+                className={`grid gap-3 sm:gap-4 ${state.players.length > 12 ? "grid-cols-3 xl:grid-cols-5" : "grid-cols-2 xl:grid-cols-3"}`}
                 aria-label="Who is it?"
               >
                 {state.players.map((p, i) => (
@@ -212,7 +212,7 @@ function Quiz({ state, isHost, onAnswer, onNext, onReact }: Props) {
                       disabled={!canPick}
                       onClick={() => setPicked(p.id)}
                       aria-pressed={selected === p.id}
-                      className={`${optionClass(p.id)} min-h-[128px] flex-col justify-between p-4 sm:min-h-[150px] sm:p-5`}
+                      className={`${optionClass(p.id)} flex-col justify-between ${state.players.length > 12 ? "min-h-[84px] p-2 sm:p-3" : "min-h-[128px] p-4 sm:min-h-[150px] sm:p-5"}`}
                     >
                       <span className="flex items-center justify-between font-mono text-[11px] tracking-[0.06em]">
                         {pad(i + 1)} / {pad(state.players.length)}
