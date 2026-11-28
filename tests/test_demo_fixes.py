@@ -87,3 +87,38 @@ def test_no_handover_in_the_lobby():
     room.seen(a.id, 100.0)
     room.seen(b.id, 100.0 + AWAY_SECONDS + 5)
     assert room.host_id == a.id
+
+
+def _who_room(n):
+    room = Room(code="KNOW")
+    for i in range(n):
+        room.add_player(f"K{i}", profile(i), "sample")
+    room.settings(length=5)
+    room.start(rng=random.Random(1))
+    for _ in range(12):
+        q = room.questions[room.qi]
+        if q.kind != "song" and q.subjects:
+            return room, q
+        room._reveal()
+        room.next()
+    pytest.skip("no question about a player in this seed")
+
+
+def test_being_guessed_is_capped_in_a_big_room():
+    from backend.game import KNOWN_CAP
+    room, q = _who_room(30)
+    for pid in room.players:
+        if pid not in q.subjects:
+            room.answers[pid] = [q.correct[0], room.started_at + 1]
+    room._reveal()
+    assert room.last_points[q.subjects[0]] == KNOWN_CAP
+
+
+def test_small_room_known_points_unchanged():
+    from backend.game import KNOWN_POINTS
+    room, q = _who_room(4)
+    guessers = [pid for pid in room.players if pid not in q.subjects][:2]
+    for pid in guessers:
+        room.answers[pid] = [q.correct[0], room.started_at + 1]
+    room._reveal()
+    assert room.last_points[q.subjects[0]] == KNOWN_POINTS * 2

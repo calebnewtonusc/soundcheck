@@ -417,8 +417,8 @@ async def join_statsfm(request: Request, code: str, body: JoinStats, background:
     now = time.time()
     while hits and now - hits[0] > 60:
         hits.popleft()
-    # A room on one WiFi connecting together: 30 a minute per IP.
-    if len(hits) >= 30:
+    # A room on one WiFi connecting together: up to a full 40 player room a minute per IP.
+    if len(hits) >= 40:
         raise HTTPException(429, "Give it a minute and try again.")
     hits.append(now)
     try:
@@ -461,8 +461,10 @@ def my_profile(code: str, body: Who):
 
 searches: dict[str, deque] = defaultdict(deque)
 # Per IP, and a whole room on one WiFi shares an IP: 12 friends each typing
-# through ten picks at once is about 300 searches a minute.
-SEARCH_LIMIT = 300
+# through ten picks at once is about 300 searches a minute. A 30 person class
+# on one campus NAT doing Quick picks together comes to 300 to 450 (11/28
+# attack math), so the cap is sized for 40 players.
+SEARCH_LIMIT = 1200
 
 
 @app.get("/api/search")

@@ -103,7 +103,7 @@ export function SongRound({
         tone="mustard"
         className="flex min-h-[calc(100dvh-24px)] items-center justify-center p-3 pb-32 sm:min-h-[calc(100dvh-48px)] sm:p-[3.5%] lg:px-[6%] lg:pb-[3.5%]"
       >
-        <div className="grid w-full grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[22px] bg-app text-paper lg:grid-cols-[minmax(0,1fr)_290px]">
+        <div className="grid w-full grid-cols-[minmax(0,1fr)] overflow-clip rounded-[22px] bg-app text-paper lg:grid-cols-[minmax(0,1fr)_290px]">
           <div className="halftone flex min-w-0 flex-col gap-6 p-5 sm:gap-7 sm:p-9">
             <div className="flex items-center gap-3 font-mono text-[11px] tracking-[0.08em] text-mute sm:gap-4">
               <span>
@@ -469,11 +469,11 @@ function Ballot({
         {note}
       </p>
       <ul
-        className="grid gap-2 sm:grid-cols-2"
+        className="grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2"
         aria-label="Vote for the best pick"
       >
         {options.map((o) => (
-          <li key={o.id} className="flex flex-col gap-1.5">
+          <li key={o.id} className="flex min-w-0 flex-col gap-1.5">
             <SongTile
               t={{ name: o.label, artist: o.sub, image: o.image }}
               selected={selected === o.id}

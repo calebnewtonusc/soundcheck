@@ -458,7 +458,7 @@ function Lobby({
               </Button>
               <p className="caps text-[18px] leading-snug">
                 {state.players.length} in the room. Waiting for{" "}
-                {host?.name ?? "the host"} to start a {state.length}-question{" "}
+                {host?.name ?? "the host"} to start {[8, 11, 18].includes(state.length) ? "an" : "a"} {state.length}-question{" "}
                 {mode.label} game
                 {state.teams ? " in teams" : ""}
                 {state.soundtrack ? ", then Soundtrack" : ""}.

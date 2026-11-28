@@ -146,7 +146,7 @@ function Quiz({ state, isHost, onAnswer, onNext, onReact }: Props) {
         tone="blue"
         className="flex min-h-[calc(100dvh-24px)] items-center justify-center p-3 pb-32 sm:min-h-[calc(100dvh-48px)] sm:p-[3.5%] lg:px-[6%] lg:pb-[3.5%]"
       >
-        <div className="grid w-full grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[22px] bg-app text-paper lg:grid-cols-[minmax(0,1fr)_290px]">
+        <div className="grid w-full grid-cols-[minmax(0,1fr)] overflow-clip rounded-[22px] bg-app text-paper lg:grid-cols-[minmax(0,1fr)_290px]">
           <div className="halftone flex min-w-0 flex-col gap-6 p-5 sm:gap-7 sm:p-9">
             <div className="flex items-center gap-4 font-mono text-[11px] tracking-[0.08em] text-mute">
               <span>
@@ -202,7 +202,7 @@ function Quiz({ state, isHost, onAnswer, onNext, onReact }: Props) {
 
             {q.kind === "who" ? (
               <ul
-                className={`grid gap-3 sm:gap-4 ${state.players.length > 12 ? "grid-cols-3 xl:grid-cols-5" : "grid-cols-2 xl:grid-cols-3"}`}
+                className={`grid gap-3 sm:gap-4 ${state.players.length > 12 ? "grid-cols-2 sm:grid-cols-3 xl:grid-cols-4" : "grid-cols-2 xl:grid-cols-3"}`}
                 aria-label="Who is it?"
               >
                 {state.players.map((p, i) => (
@@ -212,9 +212,9 @@ function Quiz({ state, isHost, onAnswer, onNext, onReact }: Props) {
                       disabled={!canPick}
                       onClick={() => setPicked(p.id)}
                       aria-pressed={selected === p.id}
-                      className={`${optionClass(p.id)} flex-col justify-between ${state.players.length > 12 ? "min-h-[84px] p-2 sm:p-3" : "min-h-[128px] p-4 sm:min-h-[150px] sm:p-5"}`}
+                      className={`${optionClass(p.id)} flex-col justify-between ${state.players.length > 12 ? "min-h-[64px] p-3" : "min-h-[128px] p-4 sm:min-h-[150px] sm:p-5"}`}
                     >
-                      <span className="flex items-center justify-between font-mono text-[11px] tracking-[0.06em]">
+                      <span className={`items-center justify-between font-mono text-[11px] tracking-[0.06em] ${state.players.length > 12 ? "hidden" : "flex"}`}>
                         {pad(i + 1)} / {pad(state.players.length)}
                         {reveal?.correct.includes(p.id) ? (
                           <Star className="h-5 w-5 text-red" />
@@ -236,7 +236,7 @@ function Quiz({ state, isHost, onAnswer, onNext, onReact }: Props) {
                       <Footer
                         reveal={!!reveal}
                         pickers={pickersOf(p.id)}
-                        idle={`${p.score} pts${p.streak > 1 ? ` / x${p.streak} streak` : ""}`}
+                        idle={state.players.length > 12 ? "" : `${p.score} pts${p.streak > 1 ? ` / x${p.streak} streak` : ""}`}
                       />
                     </button>
                   </li>
@@ -515,7 +515,7 @@ export function Sidebar({
         </ol>
       </div>
 
-      <div className="mt-auto hidden lg:block">
+      <div className="mt-auto hidden lg:sticky lg:bottom-6 lg:block">
         <Button
         variant="dark"
         onClick={cta.onClick}

@@ -43,6 +43,10 @@ RULES_GRACE = 6
 BASE_POINTS = 100
 SPEED_POINTS = 50
 KNOWN_POINTS = 50
+# The 11/28 class-size attack (30 players): uncapped, the person a question
+# was about took +1250 from 25 right guesses and won with 0 answers right.
+# Three guessers' worth keeps small rooms unchanged.
+KNOWN_CAP = 3 * KNOWN_POINTS
 # Late night is midnight to 5am in the player's own timezone.
 LATE_HOURS = range(0, 5)
 CATEGORIES = ["songs", "artists", "genre"]
@@ -1062,7 +1066,7 @@ class Room:
                 p.streak = 0
         if right:
             for s in q.subjects:
-                points[s] = points.get(s, 0) + KNOWN_POINTS * right
+                points[s] = points.get(s, 0) + min(KNOWN_POINTS * right, KNOWN_CAP)
         for pid, pts in points.items():
             if pid in self.players:
                 self.players[pid].score += pts

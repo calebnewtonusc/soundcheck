@@ -210,7 +210,7 @@ export function Avatar({ name, src, index = 0, className = "" }: { name: string;
   if (src) return <img src={src} alt="" className={`shrink-0 rounded-full object-cover ${className}`} />;
   return (
     <span aria-hidden className={`grain inline-flex shrink-0 items-center justify-center rounded-full font-cond leading-none text-paper ${AVATAR_TONES[index % 4]} ${className}`}>
-      {name.slice(0, 1).toUpperCase()}
+      {([...name][0] ?? "").toUpperCase()}
     </span>
   );
 }
