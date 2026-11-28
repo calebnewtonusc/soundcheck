@@ -274,6 +274,22 @@ function Quiz({ state, isHost, onAnswer, onNext, onReact }: Props) {
                   <span className="text-mute">WHY &nbsp;/&nbsp; </span>
                   {reveal.explain}
                 </p>
+                {(() => {
+                  // P4d feedback (Davina): playtests needed in-person moments for
+                  // people getting to know each other. The person a question was
+                  // about gets the floor for a quick story before the host moves on.
+                  const names = reveal.subjects.map((id) => byId[id]?.name).filter(Boolean);
+                  if (!names.length) return null;
+                  const mine = state.me ? reveal.subjects.includes(state.me) : false;
+                  return (
+                    <p className="caps flex items-center gap-3 rounded-md bg-mustard px-4 py-3 text-[14px] text-ink">
+                      <Star className="h-5 w-5 shrink-0" />
+                      {mine
+                        ? "Story time: tell the room why this one is yours."
+                        : `Story time: ${names.join(" and ")}, tell the room why.`}
+                    </p>
+                  );
+                })()}
                 <div className="flex flex-wrap items-center gap-2" aria-label="React">
                   <span className="mr-1 font-mono text-[11px] tracking-[0.08em] text-mute">DEBATE IT</span>
                   {REACTIONS.map((label) => {
