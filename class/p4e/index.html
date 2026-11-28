@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SoundCheck P4e Final Presentation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Archivo:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --blue: #214a8b;
+        --red: #a63d2e;
+        --green: #1b5735;
+        --gold: #c8962e;
+        --cream: #d9cfbf;
+        --ink: #1f1d1d;
+        --paper: #efe7da;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #2a2a2a;
+        font-family: Archivo, sans-serif;
+        color: var(--cream);
+      }
+      #deck {
+        display: grid;
+        gap: 28px;
+        padding: 28px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .frame {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1456 / 819;
+        overflow: hidden;
+        border-radius: 6px;
+      }
+      .slide {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1456px;
+        height: 819px;
+        transform-origin: 0 0;
+        padding: 70px 84px;
+        overflow: hidden;
+      }
+      .slide.blue {
+        background: var(--blue);
+      }
+      .slide.red {
+        background: var(--red);
+      }
+      .slide.green {
+        background: var(--green);
+      }
+      .slide.gold {
+        background: var(--gold);
+        color: var(--ink);
+      }
+      .slide.cream {
+        background: var(--paper);
+        color: var(--blue);
+      }
+      .slide.ink {
+        background: var(--ink);
+      }
+      .slide::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.13;
+        background-image: radial-gradient(
+          rgba(0, 0, 0, 0.6) 1px,
+          transparent 1.2px
+        );
+        background-size: 5px 5px;
+      }
+      h1,
+      h2 {
+        font-family: "Bowlby One", sans-serif;
+        font-weight: 400;
+        text-transform: uppercase;
+        line-height: 0.92;
+        margin: 0;
+        letter-spacing: 0.01em;
+      }
+      h1 {
+        font-size: 132px;
+      }
+      h2 {
+        font-size: 74px;
+        margin-bottom: 30px;
+      }
+      .kicker {
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 20px;
+        margin: 0 0 18px;
+        opacity: 0.85;
+      }
+      p,
+      li {
+        font-size: 25px;
+        line-height: 1.35;
+      }
+      .big {
+        font-size: 38px;
+        font-weight: 800;
+        line-height: 1.2;
+        text-transform: uppercase;
+        max-width: 1180px;
+      }
+      .star {
+        position: absolute;
+        width: 74px;
+        height: 74px;
+        right: 60px;
+        bottom: 50px;
+        background: currentColor;
+        opacity: 0.9;
+        clip-path: polygon(
+          50% 0,
+          58% 32%,
+          85% 10%,
+          68% 40%,
+          100% 50%,
+          68% 60%,
+          85% 90%,
+          58% 68%,
+          50% 100%,
+          42% 68%,
+          15% 90%,
+          32% 60%,
+          0 50%,
+          32% 40%,
+          15% 10%,
+          42% 32%
+        );
+      }
+      .board {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+      }
+      .note {
+        background: var(--paper);
+        color: var(--ink);
+        padding: 12px 14px;
+        font-size: 18px;
+        line-height: 1.25;
+        font-weight: 600;
+        border-radius: 3px;
+        min-height: 96px;
+      }
+      .note:nth-child(3n) {
+        transform: rotate(-1.2deg);
+      }
+      .note:nth-child(4n) {
+        transform: rotate(1deg);
+      }
+      .note b {
+        display: block;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--red);
+        margin-bottom: 4px;
+      }
+      .note.top {
+        outline: 4px solid var(--gold);
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 56px;
+      }
+      .three {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+      }
+      .card {
+        background: rgba(0, 0, 0, 0.18);
+        border-radius: 8px;
+        padding: 24px;
+      }
+      .card h3 {
+        font-family: "Bowlby One", sans-serif;
+        font-weight: 400;
+        font-size: 30px;
+        text-transform: uppercase;
+        margin: 0 0 10px;
+        line-height: 1;
+      }
+      .card p,
+      .card li {
+        font-size: 21px;
+        margin: 0 0 8px;
+      }
+      ul.plain {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      ul.plain li {
+        margin-bottom: 10px;
+        padding-left: 26px;
+        position: relative;
+      }
+      ul.plain li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 12px;
+        width: 12px;
+        height: 12px;
+        background: var(--gold);
+        transform: rotate(45deg);
+      }
+      .prompts li {
+        font-size: 27px;
+        font-weight: 600;
+      }
+      table.grid {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 22px;
+      }
+      .grid th,
+      .grid td {
+        padding: 13px 14px;
+        text-align: left;
+        border-bottom: 1px solid rgba(239, 231, 218, 0.25);
+      }
+      .grid th {
+        font-size: 16px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        opacity: 0.8;
+      }
+      .grid td.n {
+        text-align: center;
+        font-weight: 800;
+        font-size: 26px;
+      }
+      .grid tr.win td {
+        color: var(--gold);
+      }
+      .ei {
+        position: relative;
+        height: 520px;
+        border-left: 3px solid var(--cream);
+        border-bottom: 3px solid var(--cream);
+        margin: 10px 0 0 60px;
+      }
+      .ei .ax {
+        position: absolute;
+        font-size: 17px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .ei .dot {
+        position: absolute;
+        background: var(--paper);
+        color: var(--ink);
+        font-size: 16px;
+        font-weight: 700;
+        padding: 6px 10px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .ei .dot.top {
+        background: var(--gold);
+      }
+      .ei .q {
+        position: absolute;
+        font-size: 15px;
+        opacity: 0.6;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .need {
+        background: #fff3b0;
+        color: #6b4b00;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-weight: 700;
+      }
+      .slide.cream .need,
+      .slide.gold .need {
+        background: #fff;
+      }
+      .todo {
+        max-width: 1200px;
+        margin: 20px auto 0;
+        padding: 18px 28px;
+        background: #fff3b0;
+        color: #3a2a00;
+        border-radius: 6px;
+        font-size: 15px;
+      }
+      .todo a {
+        color: inherit;
+      }
+      .src {
+        position: absolute;
+        left: 84px;
+        bottom: 34px;
+        font-size: 14px;
+        opacity: 0.65;
+        max-width: 1100px;
+      }
+      .who{position:absolute;right:84px;top:44px;font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+      .stages{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:10px}
+      .stage{background:rgba(0,0,0,.18);border-radius:8px;padding:16px 14px;min-height:330px}
+      .stage b{display:block;font-family:"Bowlby One",sans-serif;font-weight:400;font-size:20px;text-transform:uppercase;margin-bottom:10px;color:var(--gold)}
+      .stage p{font-size:17px;line-height:1.3;margin:0}
+      .stat{font-family:"Bowlby One",sans-serif;font-size:88px;line-height:1;color:var(--gold)}
+      .shot{width:100%;border-radius:10px;display:block;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+      .qr{background:#fff;padding:14px;border-radius:10px;width:250px;height:250px}
+      .qr img{width:100%;height:100%}
+      blockquote{margin:0 0 18px;font-size:24px;font-weight:600;line-height:1.3}
+      blockquote cite{display:block;font-size:15px;font-style:normal;opacity:.7;margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
+    </style>
+  </head>
+  <body>
+    <aside class="todo" aria-label="Open items">
+      <strong>Open items for the team</strong>
+      <ul id="todo-list"></ul>
+    </aside>
+        <main id="deck">
+      <!-- 1 hook -->
+      <section class="slide blue" data-n="1">
+        <p class="who">Mia</p>
+        <p class="kicker">ACAD 324 · Project 4e · Final Presentation · Team Peridot</p>
+        <h1>SoundCheck</h1>
+        <p class="big" style="margin-top: 26px">
+          Whose number one artist is Mac DeMarco?
+        </p>
+        <p style="margin-top: 40px; font-size: 27px; max-width: 1000px">
+          Your friends think they know your music. SoundCheck is the party game
+          that proves it, built from the group's real listening.
+        </p>
+        <span class="star"></span>
+      </section>
+
+      <!-- 2 team -->
+      <section class="slide cream" data-n="2">
+        <p class="who">Mia</p>
+        <p class="kicker">Who we are</p>
+        <h2>Five people, one game</h2>
+        <div class="three" style="grid-template-columns: repeat(5, 1fr); gap: 18px">
+          <div class="card" style="background: rgba(33,74,139,.1)"><h3>Mia</h3><p>Brand boards and visual identity. Ran a 5-player playtest with our survey.</p></div>
+          <div class="card" style="background: rgba(33,74,139,.1)"><h3>Kaylie</h3><p>Research and writing, the brand comparison. Ran a 4-player playtest and logged the bugs.</p></div>
+          <div class="card" style="background: rgba(33,74,139,.1)"><h3>Sam</h3><p>Digital design and slides. Set up our playtest doc and rewrote the HMW after testing.</p></div>
+          <div class="card" style="background: rgba(33,74,139,.1)"><h3>Caleb</h3><p>Built the game. Ran the 5 user interviews and wrote the survey.</p></div>
+          <div class="card" style="background: rgba(33,74,139,.1)"><h3>Maia</h3><p>Dev and organization. Split the P4 work, built the first playable room, ran a group playtest.</p></div>
+        </div>
+        <p style="margin-top: 30px; font-size: 23px">
+          We all listen to music alone and talk about it together. That gap is the whole project.
+        </p>
+        <span class="star"></span>
+      </section>
+
+      <!-- 3 seven stages -->
+      <section class="slide ink" data-n="3">
+        <p class="who">Mia</p>
+        <p class="kicker">How we got here · the 7 stages of creative problem solving</p>
+        <h2 style="font-size: 60px">Our process in one line</h2>
+        <div class="stages">
+          <div class="stage"><b>Accept</b><p>We committed to one question: can music people hear alone become something friends play together?</p></div>
+          <div class="stage"><b>Analyze</b><p>Wrapped research, existing apps, and 5 interviews with students outside the class.</p></div>
+          <div class="stage"><b>Define</b><p>An HMW and problem statement, rewritten again after testing.</p></div>
+          <div class="stage"><b>Ideate</b><p>Five HMW prompts and a board of game, habit and map ideas.</p></div>
+          <div class="stage"><b>Select</b><p>Top 3 scored on feasibility, novelty, impact and fit. The live party quiz won.</p></div>
+          <div class="stage"><b>Implement</b><p>A working phone game and a brand. Stats Quiz, then the Soundtrack finale.</p></div>
+          <div class="stage"><b>Evaluate</b><p>10 players in 4 rooms outside class. We shipped a fix the same week.</p></div>
+        </div>
+        <span class="star"></span>
+      </section>
+
+      <!-- 4 analyze -->
+      <section class="slide red" data-n="4">
+        <p class="who">Kaylie</p>
+        <p class="kicker">Analyze · why this problem</p>
+        <h2>Music is social. The stats aren't.</h2>
+        <div class="cols">
+          <div>
+            <p class="stat">200M+</p>
+            <p style="font-size: 25px">people engaged with Spotify Wrapped 2025 in its first day, and it got 500M+ shares, screenshots included. It's built to be opened alone and then posted.</p>
+            <p style="font-size: 19px; opacity: .8">Spotify's own numbers, via Music Business Worldwide and TechCrunch, Dec 2025</p>
+          </div>
+          <div>
+            <blockquote>"They have no freaking idea of what I listen to."<cite>Interview, 11/9</cite></blockquote>
+            <blockquote>"If I had nothing to do and I was in a room, like Quiplash... you're just with the homies."<cite>Interview, 11/9</cite></blockquote>
+            <blockquote>"It's all just out there anyway."<cite>Interview, 11/9, on privacy</cite></blockquote>
+          </div>
+        </div>
+        <p class="src">Five concept interviews with students outside ACAD 324, run by Caleb on 11/9. Privacy was a blocker for 0 of 5.</p>
+      </section>
+
+      <!-- 5 define -->
+      <section class="slide cream" data-n="5">
+        <p class="who">Sam</p>
+        <p class="kicker">Define · who it's for and what we're solving</p>
+        <h2>Our HMW, after testing</h2>
+        <div class="cols">
+          <div>
+            <p class="kicker">How might we</p>
+            <p class="big">How might we help people connect with others through music?</p>
+            <p class="kicker" style="margin-top: 30px">Problem</p>
+            <p style="font-size: 27px; font-weight: 600">Young people want to connect with their friends in a fun and unique way.</p>
+          </div>
+          <div>
+            <p class="kicker">Our user</p>
+            <p style="font-size: 25px">College friend groups who already share music. Dorm nights, road trips, a long-distance FaceTime.</p>
+            <p class="kicker" style="margin-top: 24px">What changed</p>
+            <p style="font-size: 23px">Our P4b HMW was about finding shared taste. Testers cared more about learning things about each other, so we widened it.</p>
+          </div>
+        </div>
+        <span class="star"></span>
+      </section>
+
+      <!-- 6 ideate select -->
+      <section class="slide green" data-n="6">
+        <p class="who">Sam</p>
+        <p class="kicker">Ideate and select</p>
+        <h2>Three finalists, one winner</h2>
+        <div class="three">
+          <div class="card" style="outline: 4px solid var(--gold)"><h3>Live party quiz</h3><p>Questions built from everyone's real stats, answered together, out loud, in one room. Our winner.</p></div>
+          <div class="card"><h3>Daily group drop</h3><p>One question a day lands in the group chat, and streaks keep the group playing.</p></div>
+          <div class="card"><h3>Taste map</h3><p>A living map of who overlaps, who's the outlier, and the songs everyone shares.</p></div>
+        </div>
+        <p style="margin-top: 30px; font-size: 22px">Scored 1 to 5 on feasibility, novelty, impact, relevance and fit with our HMW. Full board and scores are in our P4b deck.</p>
+        <span class="star"></span>
+      </section>
+
+      <!-- 7 solution -->
+      <section class="slide blue" data-n="7">
+        <p class="who">Caleb</p>
+        <p class="kicker">Implement · the solution</p>
+        <h2>How a game goes</h2>
+        <div class="cols" style="grid-template-columns: 1.05fr 1fr; gap: 40px">
+          <ul class="plain">
+            <li><b>Join on your phone.</b> Room code, your name, then bring your taste: quick picks, Spotify through stats.fm, or your data export.</li>
+            <li><b>Stats Quiz.</b> "Whose top song is this?" Questions come from the group's own listening.</li>
+            <li><b>Soundtrack finale.</b> A moment drops, everyone picks a song for it, the room votes on anonymous picks, then the reveal.</li>
+          </ul>
+          <img class="shot" src="img/home.png" alt="SoundCheck home screen" />
+        </div>
+        <span class="star"></span>
+      </section>
+
+      <!-- ux laws -->
+      <section class="slide ink" data-n="8">
+        <p class="who">Caleb</p>
+        <p class="kicker">Topic expertise · the laws of UX we designed to</p>
+        <h2 style="font-size: 60px">Three laws in the game</h2>
+        <div class="three">
+          <div class="card"><h3>Jakob's Law</h3><p>Join with a room code on your phone, the way Jackbox and Kahoot already taught everyone. Nobody needs a tutorial to get in.</p></div>
+          <div class="card"><h3>Hick's Law</h3><p>Joining scored lowest in testing, so we cut three big options down to one default, Quick picks.</p></div>
+          <div class="card"><h3>Peak-End Rule</h3><p>The game ends on Soundtrack's reveal of who picked what, so the last moment is the loudest one in the room.</p></div>
+        </div>
+        <span class="star"></span>
+      </section>
+
+      <!-- 8 demo -->
+      <section class="slide gold" data-n="9">
+        <p class="who">Caleb</p>
+        <p class="kicker">Live demo</p>
+        <h2>Play along</h2>
+        <div class="cols" style="grid-template-columns: 300px 1fr; align-items: center">
+          <div class="qr"><img src="img/qr.svg" alt="QR code for playsoundcheck.up.railway.app" /></div>
+          <div>
+            <p class="big" style="font-size: 34px">playsoundcheck.up.railway.app</p>
+            <p style="font-size: 25px">Scan, enter the room code on screen, tap Quick picks. One round, about two minutes.</p>
+            <p style="font-size: 20px">Backup if the wifi dies: our recorded round.</p>
+          </div>
+        </div>
+        <span class="star"></span>
+      </section>
+
+      <!-- 9 evaluate -->
+      <section class="slide ink" data-n="10">
+        <p class="who">Maia</p>
+        <p class="kicker">Evaluate · two counted methods</p>
+        <h2>We tested it outside the class</h2>
+        <div class="three">
+          <div><p class="stat">4.4</p><p>Stats Quiz fun, out of 5. Between 4.3 and 4.5 in every room.</p></div>
+          <div><p class="stat">3.9</p><p>Soundtrack fun. 4.6 in one room, 3.2 in two others. Players couldn't hear the songs before voting.</p></div>
+          <div><p class="stat">+10</p><p>NPS from 10 players. Before the build, only 1 of 5 said they'd replay the quiz.</p></div>
+        </div>
+        <p class="src">Method 1: 5 scored concept interviews, 11/9. Method 2: post-play ratings, 10 players across rooms run by Mia, Kaylie, Sam and Maia, 11/22 to 11/23. Small, friendly sample, read as direction.</p>
+      </section>
+
+      <!-- 10 refine -->
+      <section class="slide red" data-n="11">
+        <p class="who">Maia</p>
+        <p class="kicker">Evaluate · what we changed</p>
+        <h2>Testing changed the game</h2>
+        <div class="cols" style="grid-template-columns: 1fr 1fr; gap: 40px">
+          <div>
+            <p class="kicker">Shipped 11/23</p>
+            <img class="shot" src="img/p4d-001.jpg" alt="Refined join screen with Quick picks as the default" />
+            <p style="font-size: 20px; margin-top: 12px">Joining scored lowest, so Quick picks became the one default. No account, about a minute.</p>
+          </div>
+          <div>
+            <p class="kicker">Built next, each tied to a tester</p>
+            <ul class="plain">
+              <li>No repeat questions in a game (Kaylie's room)</li>
+              <li>"Hear it" song previews in Soundtrack before anyone votes (Sam's testers)</li>
+              <li>A rules card before each round (Kaylie's room)</li>
+              <li>Questions wait until everyone answers (Sam's testers)</li>
+            </ul>
+            <p style="font-size: 19px">Next: three new rooms to see if Soundtrack climbs toward the quiz's 4.4.</p>
+          </div>
+        </div>
+        <span class="star"></span>
+      </section>
+
+      <!-- 11 DVF + model -->
+      <section class="slide cream" data-n="12">
+        <p class="who">Kaylie</p>
+        <p class="kicker">Desirable, feasible, viable</p>
+        <h2>Why it can work</h2>
+        <div class="three">
+          <div class="card" style="background: rgba(33,74,139,.1)"><h3>Desirable</h3><p>Quiz fun 4.4 of 5 in every room, NPS +10, 0 of 5 worried about privacy.</p></div>
+          <div class="card" style="background: rgba(33,74,139,.1)"><h3>Feasible</h3><p>It's built and live. Spotify caps unapproved apps at 5 logins, so we added quick picks and stats.fm, which have no cap.</p></div>
+          <div class="card" style="background: rgba(33,74,139,.1)"><h3>Viable</h3><p>Free to play so groups spread it. Revenue from seasonal theme packs around Wrapped season and artist-sponsored rounds for new releases. <span class="need">Team: confirm our model from P4c</span></p></div>
+        </div>
+        <p style="margin-top: 26px; font-size: 22px">Key partners: Spotify and stats.fm data. Channel: one friend starts a room and everyone else joins, so each game brings in new players.</p>
+      </section>
+
+      <!-- 12 landscape -->
+      <section class="slide green" data-n="13">
+        <p class="who">Kaylie</p>
+        <p class="kicker">Market landscape</p>
+        <h2>Nobody plays your stats with you</h2>
+        <table class="grid">
+          <tr><th>Who</th><th>What it does</th><th>What it misses</th></tr>
+          <tr><td>Spotify Wrapped</td><td>Your year in music, once a year</td><td>You open it alone and screenshot it</td></tr>
+          <tr><td>Spotify Blend, stats.fm, Receiptify</td><td>Shared playlists and personal stats</td><td>Something to look at, not something to play</td></tr>
+          <tr><td>Jackbox, Kahoot</td><td>Phone party games for a room</td><td>The questions are generic, not about your friends</td></tr>
+          <tr class="win"><td>SoundCheck</td><td>A party game built from your group's real listening</td><td>Gets better the better you know each other</td></tr>
+        </table>
+        <span class="star"></span>
+      </section>
+
+      <!-- 13 ask -->
+      <section class="slide blue" data-n="14">
+        <p class="who">Maia</p>
+        <p class="kicker">The ask</p>
+        <h2>Play it this week</h2>
+        <p class="big">Start a room with your friends before finals and tell us what broke.</p>
+        <ul class="plain" style="margin-top: 30px">
+          <li>Three more rooms after the next update, so we can see if Soundtrack climbs toward the quiz's 4.4</li>
+          <li>Intros to anyone who runs Welcome Week, RA or club socials, where groups need an icebreaker</li>
+        </ul>
+        <span class="star"></span>
+      </section>
+
+      <!-- 14 close -->
+      <section class="slide gold" data-n="15">
+        <p class="who">Everyone</p>
+        <p class="kicker">Thank you</p>
+        <h1 style="font-size: 110px">Connect. Guess. Reveal. Rematch.</h1>
+        <p style="margin-top: 40px; font-size: 26px">Team Peridot · Mia Lin · Kaylie · Sam Cheng · Caleb Newton · Maia</p>
+        <p style="font-size: 22px">playsoundcheck.up.railway.app</p>
+        <span class="star"></span>
+      </section>
+
+      <!-- 15 appendix sources -->
+      <section class="slide ink" data-n="16">
+        <p class="kicker">Appendix A · sources and data</p>
+        <h2 style="font-size: 56px">Where our numbers came from</h2>
+        <ul class="plain" style="font-size: 21px">
+          <li>Spotify Wrapped 2025: 200M engaged users and 500M shares in 24 hours, Spotify-reported, musicbusinessworldwide.com and techcrunch.com, Dec 4 2025</li>
+          <li>Concept interviews: 5 students outside ACAD 324, 11/9, recordings in our team interview doc</li>
+          <li>Playtests: 10 players, 11/22 to 11/23, our Google Form and the SoundCheck Playtest doc</li>
+          <li>Spotify login limit: Spotify for Developers, Development Mode quota</li>
+          <li>Full process: P4a, P4b, P4c and P4d decks, each in its own folder in our team Drive</li>
+        </ul>
+      </section>
+
+      <!-- appendix bmc -->
+      <section class="slide green" data-n="17">
+        <p class="kicker">Appendix C · business model canvas</p>
+        <h2 style="font-size: 52px; margin-bottom: 18px">How SoundCheck runs</h2>
+        <div class="three" style="grid-template-columns: repeat(3, 1fr); gap: 14px">
+          <div class="card"><h3>Customers</h3><p>College friend groups, dorm floors, clubs and road trips</p></div>
+          <div class="card"><h3>Value</h3><p>A party game about your friends, built from their real listening</p></div>
+          <div class="card"><h3>Channels</h3><p>One friend starts a room, everyone joins by code. Shareable recap cards are next</p></div>
+          <div class="card"><h3>Partners and resources</h3><p>Spotify and stats.fm listening data, our game engine and question bank</p></div>
+          <div class="card"><h3>Activities</h3><p>Writing new question types, running playtests, shipping fixes from what testers say</p></div>
+          <div class="card"><h3>Revenue and costs</h3><p>Proposed: seasonal theme packs and sponsored artist rounds. Costs: hosting and data limits</p></div>
+        </div>
+        <p style="margin-top: 16px; font-size: 18px"><span class="need">Team: swap in our P4c BMC if it differs</span></p>
+      </section>
+      <!-- 16 appendix contributions -->
+      <section class="slide cream" data-n="18">
+        <p class="kicker">Appendix B · who did what across Project 4</p>
+        <h2 style="font-size: 56px">Contributions</h2>
+        <table class="grid" style="font-size: 19px">
+          <tr><th>Who</th><th>Across P4</th><th>In this presentation</th></tr>
+          <tr><td>Mia</td><td>Brand boards, 5-player playtest with the survey</td><td>Hook, team, process</td></tr>
+          <tr><td>Kaylie</td><td>Research, brand comparison, 4-player playtest and bug log</td><td>Problem, DVF, landscape</td></tr>
+          <tr><td>Sam</td><td>Slides, playtest doc, revised HMW and problem statement</td><td>HMW, ideation and selection</td></tr>
+          <tr><td>Caleb</td><td>Built SoundCheck, 5 interviews, survey, P4d deck</td><td>Solution and live demo</td></tr>
+          <tr><td>Maia</td><td>Split the P4 work, first playable room, group playtest</td><td>Evaluation, refinements, the ask</td></tr>
+        </table>
+        <p style="margin-top: 18px; font-size: 19px"><span class="need">Team: add anything I missed and confirm who presents which slides</span></p>
+      </section>
+    </main>
+    <script src="deck.js"></script>
+  </body>
+</html>
