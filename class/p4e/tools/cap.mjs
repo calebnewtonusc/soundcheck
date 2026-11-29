@@ -15,7 +15,7 @@ const EXTRACT=`(()=>{ document.querySelectorAll('.map .dot span').forEach(e=>e.s
  const out=[];
  const all=[...slide.querySelectorAll('*')];
  for(const el of all){
-   if(['SCRIPT','STYLE','IMG','svg'].includes(el.tagName)) continue;
+   if(['SCRIPT','STYLE','IMG','svg'].includes(el.tagName)||el.closest('svg')) continue;
    const txt=el.innerText; if(!txt||!txt.trim()) continue;
    if(!blockish(el)) continue;
    // container if no block descendants with text
@@ -37,7 +37,7 @@ const EXTRACT=`(()=>{ document.querySelectorAll('.map .dot span').forEach(e=>e.s
  }
  return JSON.stringify(out);
 })()`;
-const HIDE=`(()=>{const s=document.createElement('style');s.textContent='.frame .slide *:not(.star){color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}';document.head.appendChild(s);return 1})()`;
+const HIDE=`(()=>{const s=document.createElement('style');s.textContent='.frame .slide *:not(.star):not(svg):not(svg *){color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}';document.head.appendChild(s);return 1})()`;
 const all=[];
 for(let n=1;n<=N;n++){
   await send("Page.navigate",{url:`http://localhost:4519/index.html?slide=${n}&v=${Date.now()}`}); await sleep(2200);

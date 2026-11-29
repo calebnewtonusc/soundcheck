@@ -366,6 +366,26 @@
       .gflow{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.gflow div{background:rgba(0,0,0,.2);border-radius:10px;padding:18px 20px;min-height:170px}
       .gflow b{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--gold);color:var(--ink);font-family:"Bowlby One",sans-serif;font-weight:400;font-size:20px}
       .gflow h4{font-family:"Bowlby One",sans-serif;font-weight:400;text-transform:uppercase;font-size:22px;margin:12px 0 6px}.gflow p{margin:0;font-size:18px;line-height:1.3}
+      .getin{display:grid;grid-template-columns:1.35fr auto 1fr auto 0.62fr;gap:18px;align-items:start}
+      .getin .ar{font-size:40px;color:var(--gold);align-self:center;margin-top:-40px}
+      .getin figure{margin:0}.getin .frame2{height:400px;border-radius:14px;overflow:hidden;background:#111;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+      .getin img{width:100%;height:100%;object-fit:cover;object-position:top}
+      .getin figcaption .badge{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:var(--ink);font-family:"Bowlby One",sans-serif;font-weight:400;font-size:17px;margin-right:8px;vertical-align:middle}
+      .getin figcaption{margin-top:14px;font-size:19px;line-height:1.3}.getin figcaption strong{display:block;font-size:21px;margin-top:8px}.getin figcaption .cap{display:block}
+      .then{margin-top:22px;font-size:20px;opacity:.9}
+      .getin figure:first-child img{object-fit:contain;object-position:center;background:#214a8b}
+      .lawsvg{margin-top:18px;background:rgba(0,0,0,.18);border-radius:10px;padding:14px}
+      .ba{display:grid;grid-template-columns:1fr 210px 1.35fr;gap:0;align-items:stretch;margin-top:10px}
+      .ba .ba-old{background:rgba(33,74,139,.08);border:2px dashed rgba(33,74,139,.4);border-radius:14px;padding:26px 28px;color:rgba(33,74,139,.75)}
+      .ba .ba-new{background:var(--blue);color:var(--paper);border-radius:14px;padding:28px 32px;box-shadow:0 18px 40px rgba(33,74,139,.25)}
+      .ba .tag{font-family:"Bowlby One",sans-serif;font-size:15px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 12px}
+      .ba .ba-new .tag{color:var(--gold)}
+      .ba .ba-old p.h{font-size:24px;line-height:1.3;margin:0;font-weight:600}
+      .ba .ba-new p.h{font-size:34px;line-height:1.22;margin:0;font-weight:800}
+      .ba .ba-mid{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 14px}
+      .ba .ba-mid .arr{font-size:54px;color:var(--gold);line-height:1}
+      .ba .ba-mid p{font-size:16px;line-height:1.3;margin:8px 0 0;color:var(--blue)}
+      .prob{margin-top:28px;display:flex;gap:18px;align-items:baseline;color:var(--blue)}.prob b{font-family:"Bowlby One",sans-serif;font-weight:400;font-size:16px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}.prob span{font-size:23px;font-weight:600;line-height:1.3}
     </style>
   </head>
   <body>
@@ -456,13 +476,13 @@
       <section class="slide cream" data-n="5">
         <p class="who">Sam</p>
         <p class="kicker">Define · who it's for and what we're solving</p>
-        <h2 style="font-size:44px">Our HMW, after testing</h2>
-        <p class="hmw-old">P4b: How might we turn the music friends listen to alone into something they play together, so they find out what they share?</p>
-        <p class="hmw-new">How might we help college students connect with old and new friends, face to face, through the music they already play?</p>
-        <div class="hmw-row">
-          <div><p class="kicker" style="margin:0">Problem</p><p>Students meeting people on a new floor, in a club or at Welcome Week have no easy icebreaker. Their music stays in private stats and solo screenshots.</p></div>
-          <div><p class="kicker" style="margin:0">Why it changed</p><p>Testers cared more about learning things about each other than matching taste, and our P4d feedback pointed at people meeting for the first time.</p></div>
+        <h2>Testing changed our HMW</h2>
+        <div class="ba">
+          <div class="ba-old"><p class="tag">Before · P4b</p><p class="h">How might we turn the music friends listen to alone into something they play together, so they find out what they share?</p></div>
+          <div class="ba-mid"><span class="arr">&rarr;</span><p>Testers cared more about learning things about each other than matching taste</p></div>
+          <div class="ba-new"><p class="tag">After · our HMW now</p><p class="h">How might we help college students connect with old and new friends, face to face, through the music they already play?</p></div>
         </div>
+        <div class="prob"><b>The problem</b><span>Students meeting people on a new floor, in a club or at Welcome Week have no easy icebreaker.</span></div>
         <span class="star"></span>
       </section>
 
@@ -482,24 +502,24 @@
       <!-- 7 solution -->
       <section class="slide blue" data-n="7">
         <p class="who">Caleb</p>
-        <p class="kicker">Implement · the prototype, start to finish · every branch in Appendix E</p>
-        <h2>How a game goes</h2>
-        <div class="gflow">
-          <div><b>1</b><h4>Host opens a room</h4><p>The room code and QR go on the big screen.</p></div>
-          <div><b>2</b><h4>Everyone joins</h4><p>Name, then Quick picks: a few artists and songs, about a minute, no account.</p></div>
-          <div><b>3</b><h4>Pick a length</h4><p>5, 8 or 12 questions, plus a mode.</p></div>
-          <div><b>4</b><h4>Stats Quiz</h4><p>"Whose top song is this?" Every answer is about someone in the room.</p></div>
-          <div><b>5</b><h4>Soundtrack</h4><p>Everyone picks a song for a moment, the room votes on anonymous picks.</p></div>
-          <div><b>6</b><h4>Game cards</h4><p>Final scores and a card for the group chat, then Rematch.</p></div>
+        <p class="kicker">Implement · the prototype, part 1 · every branch in Appendix E</p>
+        <h2 style="margin-bottom:18px">Getting into a room</h2>
+        <div class="getin">
+          <figure><div class="frame2"><img src="img/home.png" alt="Host screen, start a room" /></div><figcaption><span class="badge">1</span><strong>Host opens a room</strong><span class="cap">The code and QR go up on the big screen.</span></figcaption></figure>
+          <span class="ar">&rarr;</span>
+          <figure><div class="frame2"><img src="img/p4d-001-crop.jpg" alt="Join screen with Quick picks" /></div><figcaption><span class="badge">2</span><strong>Everyone joins</strong><span class="cap">Name, then Quick picks. About a minute, no account.</span></figcaption></figure>
+          <span class="ar">&rarr;</span>
+          <figure><div class="frame2"><img src="img/phone-lobby.jpg" alt="Lobby with the room code" /></div><figcaption><span class="badge">3</span><strong>Lobby fills up</strong><span class="cap">Host picks a length and starts.</span></figcaption></figure>
         </div>
+        <p class="then">Then the game: Stats Quiz, the Soundtrack finale, and game cards. That's the next slide.</p>
         <span class="star"></span>
       </section>
 
             <!-- 7b on your phone -->
       <section class="slide ink" data-n="8">
         <p class="who">Caleb</p>
-        <p class="kicker">The prototype · what each player sees</p>
-        <h2 style="font-size: 54px; margin-bottom: 18px">On your phone</h2>
+        <p class="kicker">Implement · the prototype, part 2 · what each player sees</p>
+        <h2 style="font-size: 54px; margin-bottom: 18px">Playing a game</h2>
         <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; align-items: start">
           <figure style="margin:0"><img src="img/phone-rules.jpg" alt="Rules card" style="width:100%;border-radius:16px;display:block" /><figcaption style="font-size:16px;margin-top:8px">1 · A rules card opens each round</figcaption></figure>
           <figure style="margin:0"><img src="img/phone-question.jpg" alt="Stats Quiz question" style="width:100%;border-radius:16px;display:block" /><figcaption style="font-size:16px;margin-top:8px">2 · Every question is about someone in the room</figcaption></figure>
@@ -516,9 +536,9 @@
         <p class="kicker">Topic expertise · the laws of UX we designed to</p>
         <h2 style="font-size: 60px">Three laws in the game</h2>
         <div class="three">
-          <div class="card"><h3>Jakob's Law</h3><p>Join with a room code on your phone, the way Jackbox and Kahoot already taught everyone. Nobody needs a tutorial to get in.</p><div class="lawshot"><img src="img/home.png" alt="Start a room or type a room code" /></div></div>
-          <div class="card"><h3>Hick's Law</h3><p>Joining scored lowest in testing, so we cut three big options down to one default, Quick picks.</p><div class="lawshot"><img src="img/p4d-001-crop.jpg" alt="Join screen with one default" /></div></div>
-          <div class="card"><h3>Peak-End Rule</h3><p>We end on Soundtrack's reveal. It was our weakest round (3.9 vs 4.4), so Hear it previews and a rules card now target it.</p><div class="lawshot"><img src="img/phone-st-reveal.jpg" alt="Soundtrack reveal" /></div></div>
+          <div class="card"><h3>Jakob's Law</h3><p>Join with a room code on your phone, the way Jackbox and Kahoot already taught everyone. Nobody needs a tutorial to get in.</p><div class="lawsvg"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMjMwIiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIyMzAiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iU2FtZSByb29tIGNvZGUgcGF0dGVybiBhcyBLYWhvb3QgYW5kIEphY2tib3giPgogIDxnIGZvbnQtZmFtaWx5PSJBcmNoaXZvLCBzYW5zLXNlcmlmIiBmaWxsPSIjZWZlN2RhIj4KICAgIDxyZWN0IHg9IjIwIiB5PSIzMCIgd2lkdGg9IjkwIiBoZWlnaHQ9IjE2MCIgcng9IjE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlZmU3ZGEiIHN0cm9rZS1vcGFjaXR5PSIuNSIgc3Ryb2tlLXdpZHRoPSIzIi8+PHRleHQgeD0iNjUiIHk9IjEwNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIyMiIgZm9udC13ZWlnaHQ9IjgwMCIgb3BhY2l0eT0iLjYiPlBJTjwvdGV4dD48dGV4dCB4PSI2NSIgeT0iMjE1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE1IiBvcGFjaXR5PSIuNyI+S2Fob290PC90ZXh0PgogICAgPHJlY3QgeD0iMTM1IiB5PSIzMCIgd2lkdGg9IjkwIiBoZWlnaHQ9IjE2MCIgcng9IjE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlZmU3ZGEiIHN0cm9rZS1vcGFjaXR5PSIuNSIgc3Ryb2tlLXdpZHRoPSIzIi8+PHRleHQgeD0iMTgwIiB5PSIxMDUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtd2VpZ2h0PSI4MDAiIG9wYWNpdHk9Ii42Ij5DT0RFPC90ZXh0Pjx0ZXh0IHg9IjE4MCIgeT0iMjE1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE1IiBvcGFjaXR5PSIuNyI+SmFja2JveDwvdGV4dD4KICAgIDxyZWN0IHg9IjI1MCIgeT0iMzAiIHdpZHRoPSI5MCIgaGVpZ2h0PSIxNjAiIHJ4PSIxNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzg5NjJlIiBzdHJva2Utd2lkdGg9IjQiLz48dGV4dCB4PSIyOTUiIHk9IjEwNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIyMiIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iI2M4OTYyZSI+S1FFSDwvdGV4dD48dGV4dCB4PSIyOTUiIHk9IjIxNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNSIgZmlsbD0iI2M4OTYyZSI+U291bmRDaGVjazwvdGV4dD4KICA8L2c+PC9zdmc+" alt="Same room code pattern as Kahoot and Jackbox" style="width:100%;height:230px;display:block" /></div></div>
+          <div class="card"><h3>Hick's Law</h3><p>Joining scored lowest in testing, so we cut three big options down to one default, Quick picks.</p><div class="lawsvg"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMjMwIiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIyMzAiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iVGhyZWUgam9pbiBvcHRpb25zIGN1dCB0byBvbmUiPgogIDxnIGZvbnQtZmFtaWx5PSJBcmNoaXZvLCBzYW5zLXNlcmlmIj4KICAgIDx0ZXh0IHg9IjcwIiB5PSIyMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNSIgZmlsbD0iI2VmZTdkYSIgb3BhY2l0eT0iLjciPkJlZm9yZSDCtyAzLjggb2YgNTwvdGV4dD4KICAgIDxyZWN0IHg9IjE1IiB5PSI0MCIgd2lkdGg9IjExMCIgaGVpZ2h0PSI0MCIgcng9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2VmZTdkYSIgc3Ryb2tlLW9wYWNpdHk9Ii42IiBzdHJva2Utd2lkdGg9IjMiLz4KICAgIDxyZWN0IHg9IjE1IiB5PSI5NSIgd2lkdGg9IjExMCIgaGVpZ2h0PSI0MCIgcng9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2VmZTdkYSIgc3Ryb2tlLW9wYWNpdHk9Ii42IiBzdHJva2Utd2lkdGg9IjMiLz4KICAgIDxyZWN0IHg9IjE1IiB5PSIxNTAiIHdpZHRoPSIxMTAiIGhlaWdodD0iNDAiIHJ4PSI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNlZmU3ZGEiIHN0cm9rZS1vcGFjaXR5PSIuNiIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgICA8dGV4dCB4PSIxODAiIHk9IjEyNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSI0MCIgZmlsbD0iI2M4OTYyZSI+JiM4NTk0OzwvdGV4dD4KICAgIDx0ZXh0IHg9IjI5MCIgeT0iMjIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiNjODk2MmUiPkFmdGVyIMK3IG9uZSBkZWZhdWx0PC90ZXh0PgogICAgPHJlY3QgeD0iMjMwIiB5PSI5MCIgd2lkdGg9IjEyMCIgaGVpZ2h0PSI1MCIgcng9IjgiIGZpbGw9IiNjODk2MmUiLz48dGV4dCB4PSIyOTAiIHk9IjEyMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iIzFmMWQxZCI+UVVJQ0sgUElDS1M8L3RleHQ+CiAgPC9nPjwvc3ZnPg==" alt="Three join options cut to one" style="width:100%;height:230px;display:block" /></div></div>
+          <div class="card"><h3>Peak-End Rule</h3><p>We end on Soundtrack's reveal. It was our weakest round (3.9 vs 4.4), so Hear it previews and a rules card now target it.</p><div class="lawsvg"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMjMwIiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIyMzAiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iVGhlIGdhbWUgYnVpbGRzIHRvIHRoZSBTb3VuZHRyYWNrIHJldmVhbCBhdCB0aGUgZW5kIj4KICA8ZyBmb250LWZhbWlseT0iQXJjaGl2bywgc2Fucy1zZXJpZiI+CiAgICA8bGluZSB4MT0iMjAiIHkxPSIxOTAiIHgyPSIzNDUiIHkyPSIxOTAiIHN0cm9rZT0iI2VmZTdkYSIgc3Ryb2tlLW9wYWNpdHk9Ii40IiBzdHJva2Utd2lkdGg9IjIiLz4KICAgIDxwb2x5bGluZSBwb2ludHM9IjIwLDE3MCA3MCwxNTAgMTIwLDE2MCAxNzAsMTMwIDIyMCwxNDAgMjcwLDk1IDMzMCwzMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWZlN2RhIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICAgIDxjaXJjbGUgY3g9IjMzMCIgY3k9IjMwIiByPSIxMCIgZmlsbD0iI2M4OTYyZSIvPgogICAgPHRleHQgeD0iMzIwIiB5PSI2MiIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNSIgZmlsbD0iI2M4OTYyZSIgZm9udC13ZWlnaHQ9IjgwMCI+U291bmR0cmFjayByZXZlYWw8L3RleHQ+CiAgICA8dGV4dCB4PSIyMCIgeT0iMjE1IiBmb250LXNpemU9IjE1IiBmaWxsPSIjZWZlN2RhIiBvcGFjaXR5PSIuNyI+Sm9pbjwvdGV4dD48dGV4dCB4PSIxNTAiIHk9IjIxNSIgZm9udC1zaXplPSIxNSIgZmlsbD0iI2VmZTdkYSIgb3BhY2l0eT0iLjciPlF1aXo8L3RleHQ+PHRleHQgeD0iMzQ1IiB5PSIyMTUiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiNlZmU3ZGEiIG9wYWNpdHk9Ii43Ij5FbmQ8L3RleHQ+CiAgPC9nPjwvc3ZnPg==" alt="The game builds to the Soundtrack reveal at the end" style="width:100%;height:230px;display:block" /></div></div>
         </div>
         <span class="star"></span>
       </section>
