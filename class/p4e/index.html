@@ -356,6 +356,16 @@
       .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;position:absolute;left:84px;right:170px;bottom:70px}.steps div{background:rgba(0,0,0,.18);border-radius:10px;padding:18px 20px}.steps b{display:block;font-family:"Bowlby One",sans-serif;font-weight:400;font-size:30px;color:var(--gold);line-height:1}.steps p{margin:8px 0 0;font-size:19px;line-height:1.3}
       .slide.gold .steps b{color:var(--ink)}
       .take{display:flex;gap:46px;margin-top:34px}.take div b{display:block;font-family:"Bowlby One",sans-serif;font-weight:400;font-size:60px;line-height:1}.take div span{font-size:18px}
+      .hmw-old{font-size:20px;text-decoration:line-through;opacity:.5;margin:6px 0 16px;max-width:1150px}
+      .hmw-new{font-family:"Bowlby One",sans-serif;font-size:54px;line-height:1.08;text-transform:uppercase;margin:0;max-width:1250px}
+      .hmw-row{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:34px}.hmw-row p{font-size:21px;line-height:1.35;margin:6px 0 0}
+      .pick{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:18px;align-items:stretch}
+      .pick .card{display:flex;flex-direction:column}.pick .win{background:var(--gold)!important;color:var(--ink)}.pick .win h3{color:var(--ink)}
+      .pick .lose{opacity:.75}.pick .why{margin-top:auto;font-size:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.25)}.pick .win .why{border-color:rgba(0,0,0,.25)}
+      .pick .num{font-family:"Bowlby One",sans-serif;font-size:64px;line-height:1;margin:14px 0 4px}.pick .win .num{font-size:96px}
+      .gflow{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.gflow div{background:rgba(0,0,0,.2);border-radius:10px;padding:18px 20px;min-height:170px}
+      .gflow b{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--gold);color:var(--ink);font-family:"Bowlby One",sans-serif;font-weight:400;font-size:20px}
+      .gflow h4{font-family:"Bowlby One",sans-serif;font-weight:400;text-transform:uppercase;font-size:22px;margin:12px 0 6px}.gflow p{margin:0;font-size:18px;line-height:1.3}
     </style>
   </head>
   <body>
@@ -446,21 +456,12 @@
       <section class="slide cream" data-n="5">
         <p class="who">Sam</p>
         <p class="kicker">Define · who it's for and what we're solving</p>
-        <h2>Our HMW, after testing</h2>
-        <div class="cols">
-          <div>
-            <p class="kicker">How might we</p>
-            <p style="font-size: 18px; text-decoration: line-through; opacity: .55; margin: 0 0 10px">P4b: How might we turn the music friends listen to alone into something they play together, so they find out what they share?</p>
-            <p class="big" style="font-size: 34px">How might we help college students connect with old and new friends, face to face, through the music they already play?</p>
-            <p class="kicker" style="margin-top: 22px">Problem</p>
-            <p style="font-size: 25px; font-weight: 600">Students meeting people on a new floor, in a club or at Welcome Week have no easy icebreaker. Their music stays in private stats and solo screenshots.</p>
-          </div>
-          <div>
-            <p class="kicker">Our user</p>
-            <p style="font-size: 25px">College friend groups who already share music, plus dorm floors and clubs where people are still meeting. Dorm nights, road trips, Welcome Week.</p>
-            <p class="kicker" style="margin-top: 24px">What changed</p>
-            <p style="font-size: 23px">Our P4b HMW was about finding shared taste. Testers cared more about learning things about each other, and our P4d feedback pointed at people meeting for the first time, so we widened it.</p>
-          </div>
+        <h2 style="font-size:44px">Our HMW, after testing</h2>
+        <p class="hmw-old">P4b: How might we turn the music friends listen to alone into something they play together, so they find out what they share?</p>
+        <p class="hmw-new">How might we help college students connect with old and new friends, face to face, through the music they already play?</p>
+        <div class="hmw-row">
+          <div><p class="kicker" style="margin:0">Problem</p><p>Students meeting people on a new floor, in a club or at Welcome Week have no easy icebreaker. Their music stays in private stats and solo screenshots.</p></div>
+          <div><p class="kicker" style="margin:0">Why it changed</p><p>Testers cared more about learning things about each other than matching taste, and our P4d feedback pointed at people meeting for the first time.</p></div>
         </div>
         <span class="star"></span>
       </section>
@@ -468,32 +469,28 @@
       <!-- 6 ideate select -->
       <section class="slide green" data-n="6">
         <p class="who">Sam</p>
-        <p class="kicker">Ideate and select</p>
+        <p class="kicker">Ideate and select · scored 1 to 5 on feasibility, novelty, impact, relevance and fit</p>
         <h2>The party quiz beat two finalists</h2>
-        <div class="three">
-          <div class="card" style="outline: 4px solid var(--gold)"><h3>Live party quiz</h3><p>Questions built from everyone's real stats, answered together, out loud, in one room.</p><p class="stat" style="font-size: 58px; margin-top: 14px">23<span style="font-size: 24px"> / 25</span></p></div>
-          <div class="card"><h3>Daily group drop</h3><p>One question a day lands in the group chat, and streaks keep the group playing.</p><p class="stat" style="font-size: 58px; margin-top: 14px; opacity: .6">18<span style="font-size: 24px"> / 25</span></p></div>
-          <div class="card"><h3>Taste map</h3><p>A living map of who overlaps, who's the outlier, and the songs everyone shares.</p><p class="stat" style="font-size: 58px; margin-top: 14px; opacity: .6">14<span style="font-size: 24px"> / 25</span></p></div>
+        <div class="pick">
+          <div class="card win"><h3>Live party quiz</h3><p style="font-size:22px">Questions built from everyone's real stats, answered together, out loud, in one room.</p><p class="num">23<span style="font-size:30px"> / 25</span></p><p class="why">The only one played out loud in one room</p></div>
+          <div class="card lose"><h3>Daily group drop</h3><p>One question a day in the group chat, kept alive by streaks.</p><p class="num">18<span style="font-size:22px"> / 25</span></p><p class="why">Lost on novelty and impact, 3 and 3</p></div>
+          <div class="card lose"><h3>Taste map</h3><p>A living map of who overlaps and who's the outlier.</p><p class="num">14<span style="font-size:22px"> / 25</span></p><p class="why">Lost on novelty, 2. Spotify Blend already does it</p></div>
         </div>
-        <p style="margin-top: 30px; font-size: 22px">Each scored 1 to 5 on feasibility, novelty, impact, relevance and fit with our HMW. The other two happen on separate phones at separate times. The quiz is the only one played out loud in one room.</p>
         <span class="star"></span>
       </section>
 
       <!-- 7 solution -->
       <section class="slide blue" data-n="7">
         <p class="who">Caleb</p>
-        <p class="kicker">Implement · the prototype, start to finish</p>
+        <p class="kicker">Implement · the prototype, start to finish · every branch in Appendix E</p>
         <h2>How a game goes</h2>
-        <div class="cols" style="grid-template-columns: 1.25fr 0.75fr; gap: 40px">
-          <ol class="flow">
-            <li><b>1</b><span><strong>Host opens a room.</strong> The code and QR go on the big screen.</span></li>
-            <li><b>2</b><span><strong>Everyone joins on their phone.</strong> Name, then bring your taste.<em><u>Quick picks</u>: the default, about a minute, no account</em><em><u>More ways</u>: Spotify through stats.fm, or your data export</em></span></li>
-            <li><b>3</b><span><strong>Host picks a length:</strong> 5, 8 or 12 questions.</span></li>
-            <li><b>4</b><span><strong>Stats Quiz.</strong> "Whose top song is this?" Every answer is about someone in the room, and speed earns a bonus.</span></li>
-            <li><b>5</b><span><strong>Soundtrack finale.</strong> A moment drops, everyone picks a song from their own listening, the room votes on anonymous picks, then the reveal.</span></li>
-            <li><b>6</b><span><strong>Game cards and final scores.</strong> Save your card for the group chat, then Rematch.</span></li>
-          </ol>
-          <div><img class="shot" src="img/home.png" alt="SoundCheck home screen" /><p style="font-size: 18px; margin-top: 14px; opacity: .85">Every branch, from joining to Rematch, is drawn as a decision tree in Appendix E.</p></div>
+        <div class="gflow">
+          <div><b>1</b><h4>Host opens a room</h4><p>The room code and QR go on the big screen.</p></div>
+          <div><b>2</b><h4>Everyone joins</h4><p>Name, then Quick picks: a few artists and songs, about a minute, no account.</p></div>
+          <div><b>3</b><h4>Pick a length</h4><p>5, 8 or 12 questions, plus a mode.</p></div>
+          <div><b>4</b><h4>Stats Quiz</h4><p>"Whose top song is this?" Every answer is about someone in the room.</p></div>
+          <div><b>5</b><h4>Soundtrack</h4><p>Everyone picks a song for a moment, the room votes on anonymous picks.</p></div>
+          <div><b>6</b><h4>Game cards</h4><p>Final scores and a card for the group chat, then Rematch.</p></div>
         </div>
         <span class="star"></span>
       </section>
