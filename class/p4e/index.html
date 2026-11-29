@@ -343,6 +343,15 @@
       .map .ax{position:absolute;font-family:ui-monospace,Menlo,monospace;font-size:14px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
       .map .dot{position:absolute;transform:translate(-50%,-50%);text-align:center;width:300px}.map .dot b{display:block;width:22px;height:22px;border-radius:50%;background:var(--paper);margin:0 auto 8px}.map .dot strong{display:block;font-size:20px}.map .dot span{font-size:15px;opacity:.85}.map .dot.win b{background:var(--gold);width:34px;height:34px}.map .dot.win strong{color:var(--gold);font-size:26px}
       .mid{position:absolute;background:rgba(255,255,255,.12)}
+      .bmc{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:1fr 1fr 0.45fr;gap:8px;height:540px}
+      .bmc .b{background:rgba(0,0,0,.2);border-radius:8px;padding:14px 16px;overflow:hidden}
+      .bmc h4{margin:0 0 8px;font-family:"Bowlby One",sans-serif;font-weight:400;font-size:17px;text-transform:uppercase;color:var(--gold)}
+      .bmc p{margin:0 0 8px;font-size:17px;line-height:1.3}
+      .bmc .kp{grid-column:1;grid-row:1/3}.bmc .ka{grid-column:2;grid-row:1}.bmc .kr{grid-column:2;grid-row:2}
+      .bmc .vp{grid-column:3;grid-row:1/3;background:var(--gold);color:var(--ink)}.bmc .vp h4{color:var(--ink)}.bmc .vbig{font-size:24px;font-weight:800;line-height:1.2;margin-bottom:14px}
+      .bmc .cr{grid-column:4;grid-row:1}.bmc .ch{grid-column:4;grid-row:2}.bmc .cs{grid-column:5;grid-row:1/3}
+      .bmc .co{grid-column:1/3;grid-row:3}.bmc .rs{grid-column:3/6;grid-row:3}
+      .q{border-left:4px solid var(--gold);background:rgba(0,0,0,.14);border-radius:0 8px 8px 0;padding:14px 18px;margin-bottom:12px}.q p{margin:0;font-size:23px;font-weight:600;line-height:1.3}.q span{display:block;margin-top:6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
     </style>
   </head>
   <body>
@@ -409,16 +418,21 @@
         <p class="who">Kaylie</p>
         <p class="kicker">Analyze · why this problem</p>
         <h2>Music is social. The stats aren't.</h2>
-        <div class="cols">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;margin-top:8px">
           <div>
-            <p class="stat">200M+</p>
-            <p style="font-size: 25px">people engaged with Spotify Wrapped 2025 in its first day, and it got 500M+ shares, screenshots included. It's built to be opened alone and then posted.</p>
-            <p style="font-size: 19px; opacity: .8">Spotify's own numbers, via Music Business Worldwide and TechCrunch, Dec 2025</p>
+            <p class="kicker" style="margin:0 0 10px">The data</p>
+            <div style="display:flex;gap:44px;align-items:flex-end">
+              <div><p class="stat" style="font-size:96px;margin:0">200M+</p><p style="font-size:20px;margin:6px 0 0">engaged with Wrapped 2025 on day one</p></div>
+              <div><p class="stat" style="font-size:96px;margin:0">500M+</p><p style="font-size:20px;margin:6px 0 0">shares, screenshots included</p></div>
+            </div>
+            <p style="font-size:26px;font-weight:800;margin:30px 0 0;line-height:1.25">It's built to be opened alone and then posted. There's no way to play it together.</p>
+            <p style="font-size:16px;opacity:.75;margin-top:14px">Spotify's own numbers, via Music Business Worldwide and TechCrunch, Dec 2025</p>
           </div>
           <div>
-            <blockquote>"They have no freaking idea of what I listen to."<cite>Interview, 11/9</cite></blockquote>
-            <blockquote>"If I had nothing to do and I was in a room, like Quiplash... you're just with the homies."<cite>Interview, 11/9</cite></blockquote>
-            <blockquote>"It's all just out there anyway."<cite>Interview, 11/9, on privacy</cite></blockquote>
+            <p class="kicker" style="margin:0 0 10px">What students told us</p>
+            <div class="q"><p>"They have no freaking idea of what I listen to."</p><span>Interview, 11/9</span></div>
+            <div class="q"><p>"If I had nothing to do and I was in a room, like Quiplash... you're just with the homies."</p><span>Interview, 11/9</span></div>
+            <div class="q"><p>"It's all just out there anyway."</p><span>Interview, 11/9, on privacy</span></div>
           </div>
         </div>
         <p class="src">Five concept interviews with students outside ACAD 324, run by Caleb on 11/9. Privacy was a blocker for 0 of 5.</p>
@@ -665,16 +679,16 @@
       <section class="slide green" data-n="19">
         <p class="kicker">Appendix C · business model canvas</p>
         <h2 style="font-size: 48px; margin-bottom: 14px">How SoundCheck runs</h2>
-        <div class="three" style="grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 17px">
-          <div class="card"><h3>Key partners</h3><p>Spotify and stats.fm for listening data. RAs and club leaders who host rooms</p></div>
-          <div class="card"><h3>Key activities</h3><p>Writing question types, running playtests, shipping fixes from what testers say</p></div>
-          <div class="card"><h3>Key resources</h3><p>Our game engine, question bank and brand</p></div>
-          <div class="card"><h3>Value proposition</h3><p>A party game about your friends, built from their real listening</p></div>
-          <div class="card"><h3>Customer relationships</h3><p>Self serve. Game cards and Rematch bring the group back</p></div>
-          <div class="card"><h3>Channels</h3><p>One friend starts a room, everyone joins by code. Welcome Week and club socials</p></div>
-          <div class="card"><h3>Customer segments</h3><p>College friend groups, dorm floors and clubs</p></div>
-          <div class="card"><h3>Cost structure</h3><p>Hosting and data API limits. Our time</p></div>
-          <div class="card"><h3>Revenue streams</h3><p>Proposed: seasonal theme packs and sponsored artist rounds. Free to play</p></div>
+        <div class="bmc">
+          <div class="b kp"><h4>Key partners</h4><p>Spotify and stats.fm for listening data</p><p>RAs and club leaders who host rooms</p></div>
+          <div class="b ka"><h4>Key activities</h4><p>Writing new question types</p><p>Playtests, then fixes from what testers say</p></div>
+          <div class="b kr"><h4>Key resources</h4><p>The game engine and question bank</p></div>
+          <div class="b vp"><h4>Value proposition</h4><p class="vbig">A party game where every answer is about someone in the room</p><p>Built from the group's real listening, played out loud</p></div>
+          <div class="b cr"><h4>Customer relationships</h4><p>Self serve. Game cards and Rematch bring the group back</p></div>
+          <div class="b ch"><h4>Channels</h4><p>One friend starts a room, everyone joins by code</p><p>Welcome Week, floor and club socials</p></div>
+          <div class="b cs"><h4>Customer segments</h4><p>College friend groups</p><p>Dorm floors and clubs still meeting each other</p></div>
+          <div class="b co"><h4>Cost structure</h4><p>Hosting, data API limits, our time</p></div>
+          <div class="b rs"><h4>Revenue streams, proposed</h4><p>Free to play. Seasonal theme packs around Wrapped, sponsored artist rounds</p></div>
         </div>
       </section>
       <!-- appendix feedback -->
