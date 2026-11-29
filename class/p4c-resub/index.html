@@ -333,6 +333,20 @@
       blockquote{margin:0 0 18px;font-size:24px;font-weight:600;line-height:1.3}
       blockquote cite{display:block;font-size:15px;font-style:normal;opacity:.7;margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
       .tree{display:grid;gap:10px}.row{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}.nd{border:2px solid currentColor;border-radius:10px;padding:8px 12px;font-size:17px;line-height:1.25;background:rgba(255,255,255,.06)}.nd b{display:block;font-family:"Bowlby One",sans-serif;font-weight:400;font-size:16px;letter-spacing:.02em}.nd.hi{background:var(--gold);color:var(--ink);border-color:var(--gold)}.nd.out{border-style:dashed}.ar{font-size:22px;opacity:.8}.lane{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.7;margin:6px 0 2px}.br{display:grid;gap:6px;border-left:3px solid var(--gold);padding-left:10px}.q{font-size:14px;opacity:.85;font-style:italic}
+      .tree .nd{font-size:19px;padding:10px 14px}.tree .nd b{font-size:18px}.tree .ar{font-size:26px}.tree .lane{font-size:14px}
+      .strip{display:flex;gap:16px;position:absolute;left:84px;right:84px;bottom:40px;align-items:flex-end}
+      .strip figure{margin:0;flex:1;min-width:0}.strip .sh{height:130px;border-radius:10px;overflow:hidden;background:#111;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+      .slide[data-n="3"] .strip .sh{height:190px}
+      .strip img{width:100%;height:100%;object-fit:cover;object-position:top}
+      .strip figcaption{font-size:16px;margin-top:8px;line-height:1.25}.strip figcaption b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--gold);color:var(--ink);font-family:"Bowlby One",sans-serif;font-weight:400;font-size:13px;margin-right:6px}
+      .ask{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px}
+      .ask .c{background:rgba(255,255,255,.06);border:2px solid rgba(239,231,218,.25);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column}
+      .ask .c .n{font-family:"Bowlby One",sans-serif;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+      .ask .c h3{font-family:"Bowlby One",sans-serif;font-weight:400;text-transform:uppercase;font-size:26px;line-height:1.05;margin:8px 0 8px}
+      .ask .c p{font-size:18px;line-height:1.3;margin:0}
+      .ask .c .sh{height:170px;margin-top:auto;border-radius:10px;overflow:hidden;background:#111}.ask .c .sh img{width:100%;height:100%;object-fit:cover;object-position:top}
+      .ask .c .big{margin-top:auto;font-family:"Bowlby One",sans-serif;font-size:110px;line-height:1;color:var(--gold)}
+      .fb{font-size:22px;line-height:1.35;max-width:1150px;border-left:4px solid var(--gold);padding-left:18px;margin:4px 0 0}
     </style>
   </head>
   <body>
@@ -343,20 +357,19 @@
         <main id="deck">
             <section class="slide ink" data-n="1">
         <p class="kicker">ACAD 324 · P4c resubmit · Team Peridot</p>
-        <h2 style="font-size: 76px">SoundCheck as a decision tree</h2>
-        <p style="font-size: 24px; max-width: 1100px">Your P4c feedback: the prototype was tricky to follow with fresh eyes. Show functionality, onboarding and outcomes, and make decision trees. These three slides add that to our P4c deck.</p>
-        <ul class="plain" style="font-size: 22px; margin-top: 24px">
-          <li>Slide 2: onboarding, every path from scanning the code to the lobby</li>
-          <li>Slide 3: one full game, every branch and what each player leaves with</li>
-          <li>Slide 4: what we changed in the build since P4c, each from feedback or a tester</li>
-        </ul>
-        <p class="src">Built from the live game at playsoundcheck.up.railway.app, 11/28.</p>
+        <h2 style="font-size: 62px">Three slides answer your P4c feedback</h2>
+        <p class="fb">You said the prototype was tricky to follow with fresh eyes, and asked us to show onboarding, functionality and outcomes as decision trees.</p>
+        <div class="ask">
+          <div class="c"><span class="n">Slide 2 · onboarding</span><h3>Getting into a room</h3><p>Every path from scanning the code to the lobby.</p><div class="sh" style="margin-top:14px"><img src="img/p4d-001-crop.jpg" alt="Join screen" /></div></div>
+          <div class="c"><span class="n">Slide 3 · functionality and outcomes</span><h3>One full game</h3><p>Every branch, and what each player leaves with.</p><div class="sh" style="margin-top:14px"><img src="img/phone-question.jpg" alt="Quiz question" /></div></div>
+          <div class="c"><span class="n">Slide 4 · what changed</span><h3>Feedback into the build</h3><p>Each change since P4c and who asked for it.</p><p class="big">6</p><p>changes, all live</p></div>
+        </div>
         <span class="star"></span>
       </section>
 
       <section class="slide blue" data-n="2">
         <p class="kicker">Onboarding · host and player</p>
-        <h2 style="font-size: 54px; margin-bottom: 16px">Getting into a room</h2>
+        <h2 style="font-size: 48px; margin-bottom: 8px">Anyone joins a room in about a minute</h2>
         <div class="tree">
           <p class="lane">Host</p>
           <div class="row"><div class="nd"><b>Open the site</b>Tap Start a room</div><span class="ar">→</span><div class="nd"><b>Room code + QR</b>on the big screen</div><span class="ar">→</span><div class="nd"><b>Pick a length and mode</b>5, 8 or 12 questions</div><span class="ar">→</span><div class="nd hi"><b>Start</b>once friends are in</div></div>
@@ -370,29 +383,40 @@
             <span class="ar" style="margin-top:14px">→</span><div class="nd"><b>Lobby</b>you see everyone who's in</div></div>
           <p class="q">Before testing, joining showed three equal options and scored 3.8 of 5, our lowest. Now there's one default and the rest sit behind More ways.</p>
         </div>
+        <div class="strip" style="right:170px">
+          <figure style="flex:2.2"><div class="sh"><img src="img/home.png" alt="Host home screen" /></div><figcaption><b>1</b>Host taps Start a room</figcaption></figure>
+          <figure style="flex:1"><div class="sh"><img src="img/p4d-001-crop.jpg" alt="Join with Quick picks" /></div><figcaption><b>2</b>Player joins w Quick picks</figcaption></figure>
+          <figure style="flex:1"><div class="sh"><img src="img/phone-lobby.jpg" alt="Lobby" /></div><figcaption><b>3</b>Lobby, host starts</figcaption></figure>
+        </div>
         <span class="star"></span>
       </section>
 
       <section class="slide green" data-n="3">
         <p class="kicker">One full game · branches and outcomes</p>
-        <h2 style="font-size: 54px; margin-bottom: 16px">How a game plays out</h2>
+        <h2 style="font-size: 48px; margin-bottom: 8px">Every player leaves with a game card</h2>
         <div class="tree">
           <p class="lane">Round 1 · Stats Quiz</p>
-          <div class="row"><div class="nd"><b>Rules card</b>two lines, Got it</div><span class="ar">→</span><div class="nd"><b>Question</b>"Whose top song is this?"</div><span class="ar">→</span>
+          <div class="row"><div class="nd"><b>Rules card</b>what to do, in two lines</div><span class="ar">→</span><div class="nd"><b>Question</b>"Whose top song is this?"</div><span class="ar">→</span>
             <div class="br"><div class="nd"><b>Everyone answers</b>reveal right away</div><div class="nd out"><b>Someone's away</b>skipped after 15s, or host reveals</div></div>
             <span class="ar">→</span><div class="nd"><b>Reveal + Story time</b>who it was, then they tell the room why</div><span class="ar">↻</span><div class="nd out"><b>Next question</b>no repeats</div></div>
           <p class="lane">Round 2 · Soundtrack finale</p>
-          <div class="row"><div class="nd"><b>Rules card</b></div><span class="ar">→</span><div class="nd"><b>A moment drops</b>"3am drive home after the best night of the semester"</div><span class="ar">→</span><div class="nd"><b>Pick</b>a song from your own listening</div><span class="ar">→</span><div class="nd"><b>Vote</b>anonymous picks, Hear it previews</div><span class="ar">→</span><div class="nd hi"><b>Reveal</b>who picked what</div></div>
+          <div class="row"><div class="nd"><b>Rules card</b>how the finale works</div><span class="ar">→</span><div class="nd"><b>A moment drops</b>"3am drive home after the best night of the semester"</div><span class="ar">→</span><div class="nd"><b>Pick</b>a song from your own listening</div><span class="ar">→</span><div class="nd"><b>Vote</b>anonymous picks, Hear it previews</div><span class="ar">→</span><div class="nd hi"><b>Reveal</b>who picked what</div></div>
           <p class="lane">Outcome</p>
           <div class="row"><div class="nd hi"><b>Final scores + game card</b>save it for the group chat</div><span class="ar">→</span>
-            <div class="br"><div class="nd"><b>Rematch</b>same room, new questions</div><div class="nd out"><b>Leave</b>your taste is deleted from the room</div></div></div>
+            <div class="br" style="width:300px"><div class="nd"><b>Rematch</b>same room, new questions</div><div class="nd out"><b>Leave</b>your taste is deleted from the room</div></div></div>
+        </div>
+        <div class="strip" style="left:800px;right:170px">
+          <figure><div class="sh"><img src="img/phone-question.jpg" alt="Question" /></div><figcaption>Question</figcaption></figure>
+          <figure><div class="sh"><img src="img/phone-st-vote.jpg" alt="Soundtrack vote" /></div><figcaption>Vote</figcaption></figure>
+          <figure><div class="sh"><img src="img/phone-st-reveal.jpg" alt="Soundtrack reveal" /></div><figcaption>Reveal</figcaption></figure>
+          <figure><div class="sh"><img src="img/phone-report.jpg" alt="Game card" /></div><figcaption>Game card</figcaption></figure>
         </div>
         <span class="star"></span>
       </section>
 
       <section class="slide cream" data-n="4">
         <p class="kicker">What changed since P4c</p>
-        <h2 style="font-size: 58px; color: var(--blue)">Feedback into the build</h2>
+        <h2 style="font-size: 54px; color: var(--blue)">Every change came from feedback or a tester</h2>
         <table class="grid" style="color: var(--blue); font-size: 20px">
           <tr><th>What we heard</th><th>From</th><th>What we built</th></tr>
           <tr><td>Hard to follow with fresh eyes</td><td>P4c feedback</td><td>This decision tree, and a two-line rules card before each round</td></tr>
@@ -402,7 +426,7 @@
           <tr><td>Playtests weren't set up for meeting new people</td><td>P4d feedback</td><td>Story time after every reveal: the person it was about tells the room why</td></tr>
           <tr><td>It felt rushed</td><td>Sam's testers</td><td>Questions wait for everyone, away players skipped after 15s</td></tr>
         </table>
-        <p class="src" style="color: var(--blue)">All live at playsoundcheck.up.railway.app as of 11/28. Built by Caleb, 54 automated tests passing.</p>
+        <p class="src" style="color: var(--blue)">All live at playsoundcheck.up.railway.app as of 11/28. Team Peridot, 54 automated tests passing.</p>
       </section>
 
     </main>
