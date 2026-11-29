@@ -352,6 +352,10 @@
       .bmc .cr{grid-column:4;grid-row:1}.bmc .ch{grid-column:4;grid-row:2}.bmc .cs{grid-column:5;grid-row:1/3}
       .bmc .co{grid-column:1/3;grid-row:3}.bmc .rs{grid-column:3/6;grid-row:3}
       .quote{border-left:4px solid var(--gold);background:rgba(0,0,0,.14);border-radius:0 8px 8px 0;padding:14px 18px;margin-bottom:12px}.quote p{margin:0;font-size:23px;font-weight:600;line-height:1.3}.quote span{display:block;margin-top:6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+      .card .who-n{font-family:"Bowlby One",sans-serif;font-size:52px!important;line-height:1!important;margin:auto 0 2px!important;padding-top:14px}.card .who-l{font-size:15px!important;opacity:.8;margin:0!important}.slide[data-n="2"] .card{display:flex;flex-direction:column}
+      .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;position:absolute;left:84px;right:170px;bottom:70px}.steps div{background:rgba(0,0,0,.18);border-radius:10px;padding:18px 20px}.steps b{display:block;font-family:"Bowlby One",sans-serif;font-weight:400;font-size:30px;color:var(--gold);line-height:1}.steps p{margin:8px 0 0;font-size:19px;line-height:1.3}
+      .slide.gold .steps b{color:var(--ink)}
+      .take{display:flex;gap:46px;margin-top:34px}.take div b{display:block;font-family:"Bowlby One",sans-serif;font-weight:400;font-size:60px;line-height:1}.take div span{font-size:18px}
     </style>
   </head>
   <body>
@@ -382,11 +386,11 @@
         <p class="kicker">Who we are</p>
         <h2>Meet Peridot</h2>
         <div class="three" style="grid-template-columns: repeat(5, 1fr); gap: 18px">
-          <div class="card" style="background: rgba(33,74,139,.1)"><h3>Mia</h3><p>Brand boards and visual identity. Ran a 5-player playtest with our survey.</p></div>
-          <div class="card" style="background: rgba(33,74,139,.1)"><h3>Kaylie</h3><p>Wrote our research and the brand comparison. Ran a 4-player playtest and logged the bugs.</p></div>
-          <div class="card" style="background: rgba(33,74,139,.1)"><h3>Sam</h3><p>Business model and DVF+. Ran a 2-player playtest, set up our playtest doc and rewrote the HMW.</p></div>
-          <div class="card" style="background: rgba(33,74,139,.1)"><h3>Caleb</h3><p>Built the game. Ran the 5 user interviews and wrote the survey.</p></div>
-          <div class="card" style="background: rgba(33,74,139,.1)"><h3>Maia</h3><p>Dev and organization. Split the P4 work, built the first playable room, ran a group playtest.</p></div>
+          <div class="card" style="background: rgba(33,74,139,.1)"><h3>Mia</h3><p>Brand boards and visual identity. Ran a 5-player playtest with our survey.</p><p class="who-n">5</p><p class="who-l">players tested</p></div>
+          <div class="card" style="background: rgba(33,74,139,.1)"><h3>Kaylie</h3><p>Wrote our research and the brand comparison. Ran a 4-player playtest and logged the bugs.</p><p class="who-n">4</p><p class="who-l">players tested</p></div>
+          <div class="card" style="background: rgba(33,74,139,.1)"><h3>Sam</h3><p>Business model and DVF+. Ran a 2-player playtest, set up our playtest doc and rewrote the HMW.</p><p class="who-n">2</p><p class="who-l">players tested</p></div>
+          <div class="card" style="background: rgba(33,74,139,.1)"><h3>Caleb</h3><p>Built the game. Ran the 5 user interviews and wrote the survey.</p><p class="who-n">5</p><p class="who-l">interviews</p></div>
+          <div class="card" style="background: rgba(33,74,139,.1)"><h3>Maia</h3><p>Dev and organization. Split the P4 work, built the first playable room, ran a group playtest.</p><p class="who-n">1</p><p class="who-l">group session</p></div>
         </div>
         <p style="margin-top: 30px; font-size: 23px">
           Why us: we're college students in the group we designed for, and between us we ran 5 interviews and 4 playtest rooms outside the class.
@@ -533,6 +537,7 @@
             <p class="big" style="font-size: 34px">playsoundcheck.up.railway.app</p>
             <p style="font-size: 25px">We opened the room at the start of our talk so everyone could join while we spoke. Now the host taps Start and the whole class plays one short game.</p>
             <p style="font-size: 20px">Backup if the wifi dies: we walk through the real screens on slide 8.</p>
+            <div class="steps" style="position:static;margin-top:26px;grid-template-columns:repeat(4,1fr)"><div><b>1</b><p>Rules card</p></div><div><b>2</b><p>Quiz questions about people in this room</p></div><div><b>3</b><p>A Soundtrack vote</p></div><div><b>4</b><p>Story time and game cards</p></div></div>
           </div>
         </div>
         <span class="star"></span>
@@ -635,14 +640,16 @@
           <li>Impact: a room of near strangers leaves knowing something real about each other, from music they already play</li>
         </ul>
         <div style="position:absolute;right:90px;top:200px;text-align:center"><div class="qr" style="width:230px;height:230px"><img src="img/qr.svg" alt="QR code for playsoundcheck.up.railway.app" /></div><p style="font-size:18px;margin-top:10px">Start a room tonight</p></div>
+        <div class="steps"><div><b>1</b><p>Scan the code, tap Start a room, send friends the code</p></div><div><b>2</b><p>Play one full game, the quiz then Soundtrack</p></div><div><b>3</b><p>Tell us what broke in the same one-minute survey our testers used</p></div></div>
         <span class="star"></span>
       </section>
 
       <!-- 14 close -->
       <section class="slide gold" data-n="16">
         <p class="who">Everyone</p>
-        <p class="kicker">Thank you</p>
-        <h1 style="font-size: 120px; max-width: 880px">Thanks for playing</h1>
+        <p class="kicker">The take-away</p>
+        <h1 style="font-size: 100px; max-width: 880px">Thanks for playing</h1>
+        <div class="take"><div><b>4.4</b><span>quiz fun, every room</span></div><div><b>10</b><span>players outside class</span></div><div><b>6</b><span>changes from testers, live</span></div></div>
         <img class="tilt" src="img/phone-report.jpg" alt="Game cards at the end of a game" style="top:90px" />
         <p style="margin-top: 40px; font-size: 26px">Team Peridot · Mia · Kaylie · Sam · Caleb · Maia</p>
         <p style="font-size: 22px">playsoundcheck.up.railway.app</p>
