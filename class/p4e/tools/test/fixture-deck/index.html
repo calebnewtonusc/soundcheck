@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fixture Deck</title>
+    <style>
+      body { margin: 0; font-family: sans-serif; }
+      .slide { position: relative; width: 1456px; height: 819px; background: #efe7da; }
+      .node { position: absolute; width: 300px; height: 80px; padding: 10px; }
+      .strip { position: absolute; width: 400px; height: 200px; }
+    </style>
+  </head>
+  <body>
+    <div id="deck">
+      <!-- 1: clean, image and text side by side -->
+      <section class="slide" data-n="1">
+        <h1 class="node" style="left: 40px; top: 40px">Clean slide</h1>
+        <img class="strip" src="strip.png" alt="strip" style="left: 600px; top: 300px" />
+      </section>
+      <!-- 2: a screenshot strip lying on a decision-tree node -->
+      <section class="slide" data-n="2">
+        <p class="node" style="left: 100px; top: 100px">Decision node A</p>
+        <img class="strip" src="strip.png" alt="covering strip" style="left: 150px; top: 120px" />
+      </section>
+      <!-- 3: same overlap, marked deliberate -->
+      <section class="slide" data-n="3">
+        <p class="node" style="left: 100px; top: 100px">Caption on a photo</p>
+        <img class="strip" data-overlap-ok src="strip.png" alt="photo" style="left: 90px; top: 90px" />
+      </section>
+    </div>
+    <script>
+      for (const s of document.querySelectorAll("#deck > .slide")) {
+        const f = document.createElement("div");
+        f.className = "frame";
+        f.id = "s" + s.dataset.n;
+        s.before(f);
+        f.appendChild(s);
+      }
+      const only = new URLSearchParams(location.search).get("slide");
+      if (only) for (const f of document.querySelectorAll(".frame")) if (f.id !== "s" + only) f.remove();
+    </script>
+  </body>
+</html>
