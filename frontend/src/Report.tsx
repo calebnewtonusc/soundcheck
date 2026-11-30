@@ -28,7 +28,7 @@ const DELAY = [
 type Props = { state: RoomState; isHost: boolean; onRematch: () => void };
 
 export function Report({ state, isHost, onRematch }: Props) {
-  const ranked = [...state.players].sort((a, b) => b.score - a.score);
+  const ranked = [...state.players.filter((p) => !(state.demo && p.bot))].sort((a, b) => b.score - a.score);
   // Only a clear, nonzero leader "knows everyone's taste"; a 0-0 tie doesn't.
   const clearWinner =
     ranked.length > 0 &&

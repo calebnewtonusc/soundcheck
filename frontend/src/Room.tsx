@@ -13,6 +13,7 @@ import {
   type Mode,
   type RoomState,
 } from "./api";
+import qrcode from "qrcode-generator";
 import { go } from "./App";
 import { Game } from "./Game";
 import { Report } from "./Report";
@@ -208,6 +209,28 @@ export function Room({ code }: { code: string }) {
 
 /* ----------------------------------------------------------------- lobby */
 
+function DemoInvite({ link, team }: { link: string; team: string[] }) {
+  const qr = qrcode(0, "M");
+  qr.addData(link);
+  qr.make();
+  return (
+    <div className="flex flex-col gap-3">
+      <div
+        className="w-[min(100%,280px)] rounded-md bg-white p-3"
+        aria-label={`QR code for ${link}`}
+        role="img"
+        dangerouslySetInnerHTML={{ __html: qr.createSvgTag({ scalable: true, margin: 0 }) }}
+      />
+      <p className="caps text-[clamp(15px,1.5vw,20px)] leading-snug">
+        Scan or go to {link.replace(/^https?:\/\//, "")}. Just your name, no music needed.
+      </p>
+      <p className="font-mono text-[12px] leading-relaxed opacity-85">
+        The quiz is about {team.join(", ")}. Their tastes are sample listener profiles, not their real Spotify.
+      </p>
+    </div>
+  );
+}
+
 const LENGTHS = [
   { n: 5, label: "Quick" },
   { n: 8, label: "Classic" },
@@ -226,7 +249,8 @@ const MODES: { id: Mode; label: string; line: string }[] = [
   { id: "genres", label: "Genres", line: "Who listens to what" },
 ];
 
-function sourceLine(p: RoomState["players"][number]) {
+function sourceLine(p: RoomState["players"][number], demo = false) {
+  if (demo && p.bot) return "Quiz subject / sample listener taste";
   return p.bot ? "Demo friend" : SOURCE_LABEL[p.source];
 }
 
@@ -341,6 +365,7 @@ function Lobby({
                 {state.code}
               </p>
             </div>
+            {state.demo && <DemoInvite link={link} team={state.players.filter((p) => p.bot).map((p) => p.name)} />}
             {isHost ? (
               <>
                 <p className="caps text-[clamp(15px,1.5vw,20px)] leading-snug opacity-90">
@@ -410,12 +435,14 @@ function Lobby({
                   </div>
                 </fieldset>
                 <div className="flex flex-wrap gap-2">
-                  <Chip
-                    on={state.soundtrack}
-                    onClick={() => onSettings({ soundtrack: !state.soundtrack })}
-                  >
-                    Soundtrack finale {state.soundtrack ? "on" : "off"}
-                  </Chip>
+                  {!state.demo && (
+                    <Chip
+                      on={state.soundtrack}
+                      onClick={() => onSettings({ soundtrack: !state.soundtrack })}
+                    >
+                      Soundtrack finale {state.soundtrack ? "on" : "off"}
+                    </Chip>
+                  )}
                   <Chip
                     on={state.teams}
                     onClick={() => onSettings({ teams: !state.teams })}
@@ -436,7 +463,7 @@ function Lobby({
                     </Chip>
                   )}
                 </div>
-                {state.soundtrack && (
+                {state.soundtrack && !state.demo && (
                   <p className="font-mono text-[12px] leading-relaxed opacity-80">
                     After the quiz: 3 Soundtrack rounds. A moment drops, everyone
                     picks a song from their own top songs, and the room votes on
@@ -461,7 +488,7 @@ function Lobby({
                 {host?.name ?? "the host"} to start {[8, 11, 18].includes(state.length) ? "an" : "a"} {state.length}-question{" "}
                 {mode.label} game
                 {state.teams ? " in teams" : ""}
-                {state.soundtrack ? ", then Soundtrack" : ""}.
+                {state.soundtrack && !state.demo ? ", then Soundtrack" : ""}.
               </p>
               </>
             )}
@@ -489,12 +516,14 @@ function Lobby({
                   You're in as {me.name} with {SOURCE_LABEL[me.source]}.
                 </p>
                 <div className="flex flex-wrap gap-x-5 gap-y-2">
+                  {me.source !== "guest" && <>
                   <button type="button" onClick={() => setEditing("picks")} className="press caps text-[13px] underline underline-offset-4 opacity-85 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-cream">
                     Update my picks
                   </button>
                   <button type="button" onClick={() => setEditing("export")} className="press caps text-[13px] underline underline-offset-4 opacity-85 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-cream">
                     Upload Spotify data
                   </button>
+                  </>}
                   <button
                     onClick={onLeave}
                     className="press caps text-[13px] underline underline-offset-4 opacity-75 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-cream"
@@ -536,7 +565,7 @@ function Lobby({
                     <span>
                       &ldquo;{p.name} is in.&rdquo;
                       <span className="mt-1 block font-mono text-[12px] normal-case tracking-[0.04em] opacity-75">
-                        {sourceLine(p)}
+                        {sourceLine(p, state.demo)}
                         {p.id === state.host_id ? " / host" : ""}
                         {p.id === state.me ? " / you" : ""}
                       </span>

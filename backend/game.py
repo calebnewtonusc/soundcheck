@@ -640,6 +640,9 @@ class Room:
     last_seen: dict[str, float] = field(default_factory=dict)  # pid -> last poll or action
     touched: float = field(default_factory=time.time)
     version: int = 0
+    # Class demo: the bots are the people the quiz is about, and everyone
+    # who joins by name only guesses. Only humans score and rank.
+    demo: bool = False
     lock: threading.RLock = field(default_factory=threading.RLock, repr=False, compare=False)
 
     # --- persistence ------------------------------------------------------
@@ -661,7 +664,7 @@ class Room:
     # --- membership -------------------------------------------------------
     @locked
     def add_player(self, name: str, profile: dict, source: str, is_bot: bool = False, avatar: str | None = None) -> Player:
-        if len(self.players) >= MAX_PLAYERS:
+        if sum(1 for p in self.players.values() if not self._subject(p)) >= MAX_PLAYERS:
             raise ValueError("This room is full.")
         if self.phase != "lobby":
             raise ValueError("This game already started. Wait for the rematch.")
@@ -746,6 +749,20 @@ class Room:
             mine.append(entry)
         self.version += 1
 
+    # --- class demo -------------------------------------------------------
+    def _subject(self, p: Player) -> bool:
+        """A demo subject: questions are about them, they never answer or rank."""
+        return self.demo and p.is_bot
+
+    def _quizzed(self) -> dict[str, Player]:
+        """Whose taste the questions come from."""
+        if self.demo:
+            return {pid: p for pid, p in self.players.items() if p.is_bot}
+        return self.players
+
+    def _guessers(self) -> list[str]:
+        return [pid for pid, p in self.players.items() if not self._subject(p)]
+
     # --- presence ---------------------------------------------------------
     def seen(self, pid: str, now: float | None = None) -> None:
         if pid not in self.players:
@@ -778,23 +795,26 @@ class Room:
             raise ValueError("The game already started.")
         if len(self.players) < 2:
             raise ValueError("Need at least 2 players.")
+        if self.demo and not self._guessers():
+            raise ValueError("Need at least 1 player to guess.")
+        quizzed = self._quizzed()
         if self.teams and len({p.team for p in self.players.values()}) < 2:
             self._split_teams()
         qs = build_questions(
-            {pid: p.profile for pid, p in self.players.items()},
-            {pid: p.name for pid, p in self.players.items()},
+            {pid: p.profile for pid, p in quizzed.items()},
+            {pid: p.name for pid, p in quizzed.items()},
             n=self.length, rng=rng, mode=self.mode, skip=set(self.asked),
         )
         if len(qs) < self.length:
             # Out of fresh questions for this group: allow repeats again.
             qs = build_questions(
-                {pid: p.profile for pid, p in self.players.items()},
-                {pid: p.name for pid, p in self.players.items()},
+                {pid: p.profile for pid, p in quizzed.items()},
+                {pid: p.name for pid, p in quizzed.items()},
                 n=self.length, rng=rng, mode=self.mode,
             )
         if not qs:
             raise ValueError("Not enough listening history to build questions yet.")
-        if self.soundtrack:
+        if self.soundtrack and not self.demo:
             qs = qs + self._song_questions(rng or random.Random())
         return qs
 
@@ -823,7 +843,7 @@ class Room:
         self.begin(self.prepare(rng))
 
     def _option_ids(self, q: Question) -> list[str]:
-        return list(self.players) if q.kind == "who" else [o["id"] for o in q.options]
+        return list(self._quizzed()) if q.kind == "who" else [o["id"] for o in q.options]
 
     def _secs(self) -> int:
         q = self.questions[self.qi] if self.questions else None
@@ -845,7 +865,7 @@ class Room:
         ids = self._option_ids(q)
         self.bot_plan = {}
         for pid, p in self.players.items():
-            if p.is_bot and pid not in q.subjects:
+            if p.is_bot and pid not in q.subjects and not self.demo:
                 # Bots are right a bit over half the time, never instantly.
                 pick = random.choice(q.correct) if random.random() < 0.55 else random.choice([i for i in ids if i not in q.correct] or q.correct)
                 self.bot_plan[pid] = [pick, self.started_at + random.uniform(2.5, min(9, self.seconds - 2))]
@@ -1005,7 +1025,7 @@ class Room:
                 self.answers[pid] = [pick, at]
                 changed = True
         q = self.questions[self.qi]
-        everyone_in = all(pid in self.answers or pid in q.subjects or not self._here(pid, now) for pid in self.players)
+        everyone_in = all(pid in self.answers or pid in q.subjects or not self._here(pid, now) for pid in self._guessers())
         if everyone_in or now - self.started_at >= max(ANSWER_FALLBACK, self.seconds):
             self._reveal()
         elif changed:
@@ -1053,7 +1073,7 @@ class Room:
         points: dict[str, int] = {}
         right = 0
         for pid, p in self.players.items():
-            if pid in q.subjects:
+            if pid in q.subjects or self._subject(p):
                 continue
             ans = self.answers.get(pid)
             if ans and ans[0] in q.correct:
@@ -1064,7 +1084,7 @@ class Room:
                 p.right += 1
             else:
                 p.streak = 0
-        if right:
+        if right and not self.demo:
             for s in q.subjects:
                 points[s] = points.get(s, 0) + min(KNOWN_POINTS * right, KNOWN_CAP)
         for pid, pts in points.items():
@@ -1093,9 +1113,9 @@ class Room:
             self.qi += 1
             self._open_question()
         else:
-            self.cards = awards({pid: p.profile for pid, p in self.players.items()},
-                                {pid: p.name for pid, p in self.players.items()})
-            ranked = sorted(self.players.values(), key=lambda p: -p.score)
+            self.cards = awards({pid: p.profile for pid, p in self._quizzed().items()},
+                                {pid: p.name for pid, p in self._quizzed().items()})
+            ranked = sorted((self.players[pid] for pid in self._guessers()), key=lambda p: -p.score)
             # Nobody wins a game that ended on a tie or with no points on the board.
             clear = ranked and ranked[0].score > 0 and (len(ranked) == 1 or ranked[0].score > ranked[1].score)
             entry = {"at": time.time(), "mode": self.mode, "winner": ranked[0].id if clear else None,
@@ -1143,7 +1163,7 @@ class Room:
     def public_view(self) -> dict:
         """What someone holding only the code sees: enough to decide to join."""
         out = {"code": self.code, "phase": self.phase, "me": None, "host_id": None, "version": self.version,
-               "length": self.length, "mode": self.mode, "teams": self.teams, "ai": self.ai, "soundtrack": self.soundtrack,
+               "length": self.length, "mode": self.mode, "teams": self.teams, "ai": self.ai, "soundtrack": self.soundtrack, "demo": self.demo,
                "players": [{"id": p.id, "name": p.name, "avatar": p.avatar, "score": 0, "source": p.source, "bot": p.is_bot,
                             "streak": 0, "right": 0, "answered": False, "team": p.team}
                            for p in sorted(self.players.values(), key=lambda p: p.joined_at)]}
@@ -1203,6 +1223,7 @@ class Room:
             "teams": self.teams,
             "ai": self.ai,
             "soundtrack": self.soundtrack,
+            "demo": self.demo,
             "me": me,
             "players": [
                 {"id": p.id, "name": p.name, "score": p.score, "source": p.source, "bot": p.is_bot,
@@ -1225,7 +1246,7 @@ class Room:
                 "closes_in": max(0, round(max(ANSWER_FALLBACK, self.seconds) - (time.time() - self.started_at))),
                 "about_me": me in q.subjects,
                 "my_answer": mine[0] if mine else None,
-                "waiting_on": sum(1 for pid in self.players if pid not in self.answers and pid not in q.subjects),
+                "waiting_on": sum(1 for pid in self._guessers() if pid not in self.answers and pid not in q.subjects),
                 "round_start": self._round_start(),
             }
         if self.phase == "reveal" and q and q.kind == "song":

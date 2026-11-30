@@ -95,6 +95,8 @@ function Quiz({ state, isHost, onAnswer, onNext, onReact }: Props) {
   const locked = q.my_answer;
   const selected = locked ?? picked;
   const byId = Object.fromEntries(state.players.map((p) => [p.id, p]));
+  // In the class demo only the team can be the answer to "who".
+  const choices = state.demo ? state.players.filter((p) => p.bot) : state.players;
   const last = q.index + 1 === q.total;
   const canPick = !reveal && !locked && !q.about_me;
 
@@ -202,20 +204,20 @@ function Quiz({ state, isHost, onAnswer, onNext, onReact }: Props) {
 
             {q.kind === "who" ? (
               <ul
-                className={`grid gap-3 sm:gap-4 ${state.players.length > 12 ? "grid-cols-2 sm:grid-cols-3 xl:grid-cols-4" : "grid-cols-2 xl:grid-cols-3"}`}
+                className={`grid gap-3 sm:gap-4 ${choices.length > 12 ? "grid-cols-2 sm:grid-cols-3 xl:grid-cols-4" : "grid-cols-2 xl:grid-cols-3"}`}
                 aria-label="Who is it?"
               >
-                {state.players.map((p, i) => (
+                {choices.map((p, i) => (
                   <li key={p.id}>
                     <button
                       type="button"
                       disabled={!canPick}
                       onClick={() => setPicked(p.id)}
                       aria-pressed={selected === p.id}
-                      className={`${optionClass(p.id)} flex-col justify-between ${state.players.length > 12 ? "min-h-[64px] p-3" : "min-h-[128px] p-4 sm:min-h-[150px] sm:p-5"}`}
+                      className={`${optionClass(p.id)} flex-col justify-between ${choices.length > 12 ? "min-h-[64px] p-3" : "min-h-[128px] p-4 sm:min-h-[150px] sm:p-5"}`}
                     >
-                      <span className={`items-center justify-between font-mono text-[11px] tracking-[0.06em] ${state.players.length > 12 ? "hidden" : "flex"}`}>
-                        {pad(i + 1)} / {pad(state.players.length)}
+                      <span className={`items-center justify-between font-mono text-[11px] tracking-[0.06em] ${choices.length > 12 ? "hidden" : "flex"}`}>
+                        {pad(i + 1)} / {pad(choices.length)}
                         {reveal?.correct.includes(p.id) ? (
                           <Star className="h-5 w-5 text-red" />
                         ) : !reveal && p.answered ? (
@@ -236,7 +238,7 @@ function Quiz({ state, isHost, onAnswer, onNext, onReact }: Props) {
                       <Footer
                         reveal={!!reveal}
                         pickers={pickersOf(p.id)}
-                        idle={state.players.length > 12 ? "" : `${p.score} pts${p.streak > 1 ? ` / x${p.streak} streak` : ""}`}
+                        idle={choices.length > 12 ? "" : `${p.score} pts${p.streak > 1 ? ` / x${p.streak} streak` : ""}`}
                       />
                     </button>
                   </li>
@@ -451,7 +453,7 @@ export function Sidebar({
   cta: { label: string; onClick?: () => void; disabled?: boolean };
 }) {
   const q = state.question!;
-  const board = [...state.players]
+  const board = [...state.players.filter((p) => !(state.demo && p.bot))]
     .sort((a, b) => b.score - a.score)
     .slice(0, 5);
   return (

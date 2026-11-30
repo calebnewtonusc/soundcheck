@@ -24,9 +24,32 @@ export default function App() {
   const path = useRoute();
   if (path === "/admin") return <Admin />;
   if (path === "/privacy") return <Privacy />;
+  if (path === "/demo") return <Demo />;
   const match = path.match(/^\/room\/([A-Za-z]{4})\/?$/);
   if (match) return <Room code={match[1].toUpperCase()} />;
   return <Home />;
+}
+
+/** Class demo: opens a room preloaded with the team as quiz subjects. */
+function Demo() {
+  const [error, setError] = useState("");
+  useEffect(() => {
+    api.createDemo().then(
+      ({ code }) => {
+        window.history.replaceState({}, "", `/room/${code}`);
+        window.dispatchEvent(new PopStateEvent("popstate"));
+      },
+      (e) => setError(e instanceof Error ? e.message : "Couldn't open the demo room."),
+    );
+  }, []);
+  return (
+    <Page>
+      <Slide tone="blue" className="flex min-h-[calc(100dvh-24px)] flex-col items-center justify-center gap-6 px-6 text-center">
+        <Star className="spin-slow h-20 w-20 text-cream" />
+        <p className="caps text-[16px]">{error || "Opening the class demo"}</p>
+      </Slide>
+    </Page>
+  );
 }
 
 function Kicker() {

@@ -35,6 +35,7 @@ export const SOURCE_LABEL: Record<Source, string> = {
   spotify: "Spotify login",
   sample: "Sample listener",
   statsfm: "Spotify via stats.fm",
+  guest: "Guessing only",
 };
 
 type JoinProps = {
@@ -122,6 +123,17 @@ export function Join({ code, state, onJoined, onError, blocked = null }: JoinPro
     }
   }
 
+  async function guest() {
+    if (!named) return;
+    setBusy(true);
+    try {
+      onJoined(await api.joinGuest(code, name.trim()));
+    } catch (e) {
+      onError(e instanceof Error ? e.message : "Couldn't join.");
+      setBusy(false);
+    }
+  }
+
   async function sample() {
     if (!named) return;
     setBusy(true);
@@ -196,6 +208,27 @@ export function Join({ code, state, onJoined, onError, blocked = null }: JoinPro
               <p className="caps text-[18px]">
                 This game already started. Hang tight for the rematch.
               </p>
+            ) : state.demo ? (
+              <div className="flex flex-col gap-4">
+                <label htmlFor="guest-name" className="caps text-[15px]">
+                  Your name
+                </label>
+                <input
+                  id="guest-name"
+                  ref={inputRef}
+                  value={name}
+                  onChange={(e) => setName(e.target.value.slice(0, 20))}
+                  placeholder="NAME"
+                  autoComplete="off"
+                  className="caps min-h-12 rounded-full border-2 border-cream/80 bg-transparent px-6 text-[18px] text-cream placeholder:text-cream/55 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream"
+                />
+                <Button type="button" disabled={busy || !named} onClick={guest}>
+                  {busy ? "Joining" : "Join and guess"}
+                </Button>
+                <p className="font-mono text-[12px] leading-relaxed opacity-85">
+                  No music needed. Every question is about the team's taste. Guess right, fast, to top the leaderboard.
+                </p>
+              </div>
             ) : pass && !builder ? (
               <div className="flex flex-col gap-4">
                 <div className="flex items-center gap-4 rounded-md border-2 border-cream p-4">

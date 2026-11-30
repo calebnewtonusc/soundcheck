@@ -16,7 +16,7 @@ export type Profile = {
   recent: Track[];
   self_reported?: boolean;
 };
-export type Source = "picks" | "export" | "spotify" | "sample" | "statsfm";
+export type Source = "picks" | "export" | "spotify" | "sample" | "statsfm" | "guest";
 
 /** What a phone keeps between games so the next room is one tap. */
 export type Pass = {

@@ -4,7 +4,7 @@ export type Player = {
   id: string;
   name: string;
   score: number;
-  source: "spotify" | "sample" | "picks" | "export" | "statsfm";
+  source: Source;
   bot: boolean;
   avatar: string | null;
   streak: number;
@@ -55,6 +55,8 @@ export type RoomState = {
   teams: boolean;
   ai: boolean;
   soundtrack: boolean;
+  // Class demo: bots are the quiz subjects, everyone else only guesses.
+  demo?: boolean;
   me: string | null;
   team_scores?: { red: number; blue: number };
   season?: Season;
@@ -144,6 +146,8 @@ export const api = {
   myProfile: (code: string, c: Creds) => post<Omit<Pass, "saved">>(`/api/rooms/${code}/my-profile`, c),
   create: () => post<{ code: string }>("/api/rooms", {}),
   state: (code: string, c: Creds | null) => call<RoomState>(`/api/rooms/${code}?${new URLSearchParams(c ? { pid: c.pid, key: c.key } : {})}`),
+  createDemo: () => post<{ code: string }>("/api/demo", {}),
+  joinGuest: (code: string, name: string) => post<Creds>(`/api/rooms/${code}/join-guest`, { name }),
   joinSample: (code: string, name: string, recent: boolean) => post<Creds>(`/api/rooms/${code}/join-sample`, { name, recent }),
   bots: (code: string, c: Creds) => post<RoomState>(`/api/rooms/${code}/bots`, c),
   leave: (code: string, c: Creds) => post<RoomState>(`/api/rooms/${code}/leave`, c),

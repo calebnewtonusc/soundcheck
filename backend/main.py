@@ -334,6 +334,41 @@ def create_room(request: Request):
     return {"code": code}
 
 
+# Class demo (P4e, 2026-11-30): the quiz is about these five, and the class
+# guesses. No real listening data for the team is saved anywhere, so each
+# name plays a sample listener's taste (backend/samples.py). Swap the
+# display names here; the right-hand side is which sample profile they get.
+DEMO_TEAM = [("Caleb", "Jordan"), ("Sam", "Sam"), ("Maia", "Maia"), ("Mia", "Mia"), ("Peridot", "Riley")]
+
+
+@app.post("/api/demo")
+def create_demo(request: Request):
+    code = create_room(request)["code"]
+    room = rooms[code]
+    by_name = {s["name"]: s for s in SAMPLES}
+    with room.lock:
+        room.demo = True
+        room.soundtrack = False
+        room.length = 12
+        for name, sample in DEMO_TEAM:
+            room.add_player(name, sample_profile(by_name[sample]), "sample", is_bot=True)
+    return {"code": code}
+
+
+@app.post("/api/rooms/{code}/join-guest")
+def join_guest(code: str, body: Join):
+    room = _room(code)
+    if not room.demo:
+        raise HTTPException(400, "This room needs your music taste to join.")
+    if not body.name.strip():
+        raise HTTPException(400, "Add your name first.")
+    try:
+        p = room.add_player(body.name, {}, "guest")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"pid": p.id, "key": p.key}
+
+
 @app.get("/api/rooms/{code}")
 def get_room(request: Request, code: str, pid: str = "", key: str = ""):
     now = time.time()
