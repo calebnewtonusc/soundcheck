@@ -20,6 +20,8 @@ import { Report } from "./Report";
 import { Join, SOURCE_LABEL } from "./Join";
 import { savePass, type Profile, type Source } from "./profiles";
 import { TasteBuilder } from "./Taste";
+import { SongLobby, SongSpeaker, isScreen } from "./SongDemo";
+import { unlock } from "./stage";
 import {
   Avatar,
   Bubble,
@@ -165,10 +167,25 @@ export function Room({ code }: { code: string }) {
   }
 
   const isHost = state.host_id === state.me;
+  const onScreen = !!state.song_demo && isScreen(state);
   return (
     <>
       {toast}
-      {state.phase === "lobby" && (
+      {onScreen && <SongSpeaker state={state} />}
+      {state.phase === "lobby" && state.song_demo && (
+        <SongLobby
+          state={state}
+          isHost={isHost}
+          onStart={() => act(() => api.start(code, creds))}
+          onKick={(pid) => act(() => api.kick(code, creds, pid))}
+          onLeave={async () => {
+            await act(() => api.leave(code, creds));
+            clearCreds(code);
+            go("/");
+          }}
+        />
+      )}
+      {state.phase === "lobby" && !state.song_demo && (
         <Lobby
           state={state}
           isHost={isHost}
@@ -190,9 +207,14 @@ export function Room({ code }: { code: string }) {
         <Game
           state={state}
           isHost={isHost}
+          isScreen={onScreen}
           onAnswer={(id) => act(() => api.answer(code, creds, id))}
           onPick={(t) => act(() => api.pick(code, creds, t))}
-          onNext={() => act(() => api.next(code, creds))}
+          onNext={() => {
+            // A host click is what lets the next song play by itself.
+            if (onScreen) unlock();
+            return act(() => api.next(code, creds));
+          }}
           onReact={(label) => act(() => api.react(code, creds, label))}
         />
       )}

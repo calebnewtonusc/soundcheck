@@ -152,6 +152,9 @@ export function Join({ code, state, onJoined, onError, blocked = null }: JoinPro
     window.location.href = api.loginUrl(code, name.trim(), recent);
   }
 
+  // The projector in a song demo room is not a friend who joined.
+  const shown = state.players.filter((p) => !p.screen);
+
   return (
     <Page>
       <Slide
@@ -165,10 +168,10 @@ export function Join({ code, state, onJoined, onError, blocked = null }: JoinPro
             <p className="display text-[clamp(56px,8vw,96px)] tracking-[0.04em]">
               {code}
             </p>
-            {state.players.length > 0 ? (
+            {shown.length > 0 ? (
               <div className="mt-5 flex items-center gap-3">
                 <div className="flex -space-x-3">
-                  {state.players.slice(0, 6).map((p, i) => (
+                  {shown.slice(0, 6).map((p, i) => (
                     <Avatar
                       key={p.id}
                       name={p.name}
@@ -179,9 +182,9 @@ export function Join({ code, state, onJoined, onError, blocked = null }: JoinPro
                   ))}
                 </div>
                 <p className="caps text-[clamp(15px,1.5vw,20px)]">
-                  {state.players.length === 1
-                    ? `${state.players[0].name} is here`
-                    : `${state.players.length} friends are here`}
+                  {shown.length === 1
+                    ? `${shown[0].name} is here`
+                    : `${shown.length} friends are here`}
                 </p>
               </div>
             ) : (
@@ -226,7 +229,9 @@ export function Join({ code, state, onJoined, onError, blocked = null }: JoinPro
                   {busy ? "Joining" : "Join and guess"}
                 </Button>
                 <p className="font-mono text-[12px] leading-relaxed opacity-85">
-                  No music needed. Every question is about the team's taste. Guess right, fast, to top the leaderboard.
+                  {state.song_demo
+                    ? "No music needed. A song from the team's top songs plays on the big screen, you vote whose it is. Right and fast tops the leaderboard."
+                    : "No music needed. Every question is about the team's taste. Guess right, fast, to top the leaderboard."}
                 </p>
               </div>
             ) : pass && !builder ? (

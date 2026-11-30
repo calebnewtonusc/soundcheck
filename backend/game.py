@@ -28,6 +28,8 @@ from typing import Callable
 from . import soundtrack as st_round
 
 QUESTION_SECONDS = 20
+# Class demo: 15 seconds to vote while the clip plays.
+SONG_DEMO_SECONDS = 15
 LENGTHS = (5, 8, 12)
 DEFAULT_LENGTH = 8
 # A whole class plays one room in the P4e demo (about 30 phones, 2026-11-30).
@@ -168,6 +170,10 @@ class Question:
     # with the same topic and the same answer read as one question asked
     # twice, however differently they're worded.
     topic: str = ""
+    # Song demo: the 30 second preview the projector plays, and the artist
+    # line under the song title.
+    audio: str | None = None
+    sub: str = ""
 
 
 def _track_label(t: dict) -> dict:
@@ -585,6 +591,20 @@ def awards(profiles: dict[str, dict], names: dict[str, str]) -> list[dict]:
     return cards
 
 
+def podium_cards(guessers: list, total: int) -> list[dict]:
+    """The class demo's game cards: the top three by right answers, then the longest streak."""
+    ranked = sorted((p for p in guessers if p.right), key=lambda p: (-p.right, -p.score))
+    cards = []
+    for place, color, p in zip(("1st Place", "2nd Place", "3rd Place"), ("mustard", "blue", "red"), ranked):
+        cards.append({"id": f"place{len(cards) + 1}", "title": place, "color": color, "winner": p.name, "pid": p.id,
+                      "stat": f"{p.right} of {total} right / {p.score} pts"})
+    steady = max(guessers, key=lambda p: (p.best_streak, p.right, p.score), default=None)
+    if steady and steady.best_streak >= 2:
+        cards.append({"id": "consistent", "title": "Most Consistent", "color": "green", "winner": steady.name, "pid": steady.id,
+                      "stat": f"{steady.best_streak} right in a row"})
+    return cards
+
+
 @dataclass
 class Player:
     id: str
@@ -599,6 +619,9 @@ class Player:
     right: int = 0
     team: str | None = None
     joined_at: float = field(default_factory=time.time)
+    # Song demo: the projector. It hosts and plays the music, never guesses.
+    screen: bool = False
+    best_streak: int = 0  # longest run of right answers this game
 
 
 def locked(fn):
@@ -643,6 +666,9 @@ class Room:
     # Class demo: the bots are the people the quiz is about, and everyone
     # who joins by name only guesses. Only humans score and rank.
     demo: bool = False
+    # Song demo (/demo): the subjects are the team, every question is "whose
+    # top song is this" with the song playing on the projector.
+    song_demo: bool = False
     lock: threading.RLock = field(default_factory=threading.RLock, repr=False, compare=False)
 
     # --- persistence ------------------------------------------------------
@@ -663,19 +689,20 @@ class Room:
 
     # --- membership -------------------------------------------------------
     @locked
-    def add_player(self, name: str, profile: dict, source: str, is_bot: bool = False, avatar: str | None = None) -> Player:
+    def add_player(self, name: str, profile: dict, source: str, is_bot: bool = False, avatar: str | None = None,
+                   screen: bool = False) -> Player:
         if sum(1 for p in self.players.values() if not self._subject(p)) >= MAX_PLAYERS:
             raise ValueError("This room is full.")
         if self.phase != "lobby":
             raise ValueError("This game already started. Wait for the rematch.")
         name = _unique_name(name.strip()[:20] or "Player", {p.name for p in self.players.values()})
         p = Player(id=secrets.token_hex(4), key=secrets.token_urlsafe(16), name=name,
-                   profile=profile, source=source, is_bot=is_bot, avatar=avatar)
+                   profile=profile, source=source, is_bot=is_bot, avatar=avatar, screen=screen)
         self.players[p.id] = p
         if self.teams:
             counts = Counter(x.team for x in self.players.values() if x.team)
             p.team = min(TEAMS, key=lambda t: counts[t])
-        if self.host_id is None and not is_bot:
+        if (self.host_id is None or screen) and not is_bot:
             self.host_id = p.id
         self.version += 1
         return p
@@ -761,7 +788,7 @@ class Room:
         return self.players
 
     def _guessers(self) -> list[str]:
-        return [pid for pid, p in self.players.items() if not self._subject(p)]
+        return [pid for pid, p in self.players.items() if not self._subject(p) and not p.screen]
 
     # --- presence ---------------------------------------------------------
     def seen(self, pid: str, now: float | None = None) -> None:
@@ -773,6 +800,11 @@ class Room:
         # the room on a reveal (11/28 live attack). Whoever is still polling
         # takes over once the host has been gone AWAY_SECONDS.
         host = self.host_id
+        if self.players[pid].screen and host != pid:
+            # The projector is back: it takes the controls again.
+            self.host_id = pid
+            self.version += 1
+            return
         if (host != pid and self.phase != "lobby" and not self.players[pid].is_bot
                 and (host not in self.players or not self._here(host, now))):
             self.host_id = pid
@@ -789,10 +821,12 @@ class Room:
 
     # --- flow -------------------------------------------------------------
     @locked
-    def prepare(self, rng: random.Random | None = None) -> list[Question]:
+    def prepare(self, rng: random.Random | None = None, pool: list[dict] | None = None) -> list[Question]:
         """Write the questions without starting, so wording can be polished first."""
         if self.phase != "lobby":
             raise ValueError("The game already started.")
+        if self.song_demo:
+            return self._song_demo_questions(pool or [], rng or random.Random())
         if len(self.players) < 2:
             raise ValueError("Need at least 2 players.")
         if self.demo and not self._guessers():
@@ -818,6 +852,24 @@ class Room:
             qs = qs + self._song_questions(rng or random.Random())
         return qs
 
+    def _song_demo_questions(self, pool: list[dict], rng: random.Random) -> list[Question]:
+        """The class demo's hardcoded questions, in order: two about each teammate."""
+        if not self._guessers():
+            raise ValueError("Nobody's in yet. Have the class scan the code.")
+        by_name = {p.name: pid for pid, p in self.players.items() if self._subject(p)}
+        out = []
+        for s in pool:
+            pid = by_name.get(s.get("person", ""))
+            if not pid:
+                continue
+            out.append(Question(
+                "songs", "who", s["text"], [pid], [pid], s["explain"],
+                image=s.get("image"), topic=s.get("topic", ""), audio=s.get("preview"), sub=s.get("sub", ""),
+            ))
+        if not out:
+            raise ValueError("The demo has no questions.")
+        return out
+
     def _song_questions(self, rng: random.Random) -> list[Question]:
         st = {pid: stats(p.profile) for pid, p in self.players.items()}
         names = {pid: p.name for pid, p in self.players.items()}
@@ -831,11 +883,11 @@ class Room:
         if self.phase != "lobby":
             raise ValueError("The game already started.")
         self.questions = questions
-        self.asked = (self.asked + [q.text for q in questions])[-MAX_ASKED:]
-        self.seconds = MODE_SECONDS.get(self.mode, QUESTION_SECONDS)
+        self.asked = (self.asked + [q.topic if self.song_demo else q.text for q in questions])[-MAX_ASKED:]
+        self.seconds = SONG_DEMO_SECONDS if self.song_demo else MODE_SECONDS.get(self.mode, QUESTION_SECONDS)
         self.reactions = {}
         for p in self.players.values():
-            p.score = p.streak = p.right = 0
+            p.score = p.streak = p.right = p.best_streak = 0
         self.qi = 0
         self._open_question()
 
@@ -1026,7 +1078,9 @@ class Room:
                 changed = True
         q = self.questions[self.qi]
         everyone_in = all(pid in self.answers or pid in q.subjects or not self._here(pid, now) for pid in self._guessers())
-        if everyone_in or now - self.started_at >= max(ANSWER_FALLBACK, self.seconds):
+        # The song demo keeps a 2 minute pace: the clock running out closes the vote.
+        limit = self.seconds + self.grace if self.song_demo else max(ANSWER_FALLBACK, self.seconds)
+        if everyone_in or now - self.started_at >= limit:
             self._reveal()
         elif changed:
             self.version += 1
@@ -1082,6 +1136,7 @@ class Room:
                 points[pid] = BASE_POINTS + round(SPEED_POINTS * left / self.seconds)
                 p.streak += 1
                 p.right += 1
+                p.best_streak = max(p.best_streak, p.streak)
             else:
                 p.streak = 0
         if right and not self.demo:
@@ -1113,9 +1168,14 @@ class Room:
             self.qi += 1
             self._open_question()
         else:
-            self.cards = awards({pid: p.profile for pid, p in self._quizzed().items()},
-                                {pid: p.name for pid, p in self._quizzed().items()})
-            ranked = sorted((self.players[pid] for pid in self._guessers()), key=lambda p: -p.score)
+            if self.song_demo:
+                # The demo's game cards are the class podium.
+                self.cards = podium_cards([self.players[pid] for pid in self._guessers()], len(self.questions))
+            else:
+                self.cards = awards({pid: p.profile for pid, p in self._quizzed().items()},
+                                    {pid: p.name for pid, p in self._quizzed().items()})
+            # Most right wins; points (speed) break ties.
+            ranked = sorted((self.players[pid] for pid in self._guessers()), key=lambda p: (-p.right, -p.score))
             # Nobody wins a game that ended on a tie or with no points on the board.
             clear = ranked and ranked[0].score > 0 and (len(ranked) == 1 or ranked[0].score > ranked[1].score)
             entry = {"at": time.time(), "mode": self.mode, "winner": ranked[0].id if clear else None,
@@ -1164,8 +1224,9 @@ class Room:
         """What someone holding only the code sees: enough to decide to join."""
         out = {"code": self.code, "phase": self.phase, "me": None, "host_id": None, "version": self.version,
                "length": self.length, "mode": self.mode, "teams": self.teams, "ai": self.ai, "soundtrack": self.soundtrack, "demo": self.demo,
+               "song_demo": self.song_demo,
                "players": [{"id": p.id, "name": p.name, "avatar": p.avatar, "score": 0, "source": p.source, "bot": p.is_bot,
-                            "streak": 0, "right": 0, "answered": False, "team": p.team}
+                            "streak": 0, "right": 0, "answered": False, "team": p.team, "screen": p.screen}
                            for p in sorted(self.players.values(), key=lambda p: p.joined_at)]}
         if self.history:
             season = self._season()
@@ -1224,12 +1285,13 @@ class Room:
             "ai": self.ai,
             "soundtrack": self.soundtrack,
             "demo": self.demo,
+            "song_demo": self.song_demo,
             "me": me,
             "players": [
                 {"id": p.id, "name": p.name, "score": p.score, "source": p.source, "bot": p.is_bot,
                  "avatar": p.avatar, "streak": p.streak, "right": p.right,
                  "answered": p.id in (self.song_picks if self.step == "pick" else self.answers),
-                 "team": p.team}
+                 "team": p.team, "screen": p.screen}
                 for p in sorted(self.players.values(), key=lambda p: p.joined_at)
             ],
         }
@@ -1240,6 +1302,7 @@ class Room:
             out["question"] = {
                 "index": self.qi, "total": len(self.questions), "category": q.category, "kind": q.kind,
                 "text": q.text, "image": q.image, "options": q.options,
+                "audio": q.audio, "sub": q.sub,
                 "seconds": self.seconds,
                 "time_left": min(self.seconds, max(0, round(self.seconds - (time.time() - self.started_at - self.grace)))),
                 "elapsed": max(0, round(time.time() - self.started_at)),

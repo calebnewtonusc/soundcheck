@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Admin } from "./Admin";
 import { Privacy } from "./Privacy";
-import { api } from "./api";
+import { api, loadCreds, saveCreds } from "./api";
+import { Setlist } from "./DemoSongs";
 import { Room } from "./Room";
 import { Arrow, Button, Page, Slide, Star, Toast, Wordmark } from "./ui";
 
@@ -24,22 +25,54 @@ export default function App() {
   const path = useRoute();
   if (path === "/admin") return <Admin />;
   if (path === "/privacy") return <Privacy />;
-  if (path === "/demo") return <Demo />;
+  if (path === "/demo" || path === "/demo/") return <Demo />;
+  if (path === "/demo/setlist" || path === "/demo/songs") return <Setlist />;
   const match = path.match(/^\/room\/([A-Za-z]{4})\/?$/);
   if (match) return <Room code={match[1].toUpperCase()} />;
   return <Home />;
 }
 
-/** Class demo: opens a room preloaded with the team as quiz subjects. */
+const DEMO_KEY = "soundcheck:demo-screen";
+
+/**
+ * Class demo: this device becomes the projector. It opens a song demo room,
+ * hosts it and plays the songs out loud; the class joins from the QR code.
+ * Coming back to /demo picks the same room up unless it's finished.
+ */
 function Demo() {
   const [error, setError] = useState("");
   useEffect(() => {
-    api.createDemo().then(
-      ({ code }) => {
-        window.history.replaceState({}, "", `/room/${code}`);
-        window.dispatchEvent(new PopStateEvent("popstate"));
-      },
-      (e) => setError(e instanceof Error ? e.message : "Couldn't open the demo room."),
+    const open = (code: string) => {
+      window.history.replaceState({}, "", `/room/${code}`);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    };
+    const fresh = () =>
+      api.createDemo().then(
+        ({ code, pid, key }) => {
+          saveCreds(code, { pid, key });
+          try {
+            localStorage.setItem(DEMO_KEY, code);
+          } catch {
+            // Storage blocked: a reload of /demo opens a new room.
+          }
+          open(code);
+        },
+        (e) => setError(e instanceof Error ? e.message : "Couldn't open the demo room."),
+      );
+    let saved: string | null = null;
+    try {
+      saved = new URLSearchParams(window.location.search).has("new") ? null : localStorage.getItem(DEMO_KEY);
+    } catch {
+      saved = null;
+    }
+    const creds = saved ? loadCreds(saved) : null;
+    if (!saved || !creds) {
+      fresh();
+      return;
+    }
+    api.state(saved, creds).then(
+      (s) => (s.song_demo && s.me && s.phase !== "report" ? open(saved) : fresh()),
+      () => fresh(),
     );
   }, []);
   return (

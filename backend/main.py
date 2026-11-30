@@ -34,7 +34,7 @@ def _load_env() -> None:
 
 _load_env()
 
-from . import ai, spotify, statsfm, store  # noqa: E402
+from . import ai, demo_songs, spotify, statsfm, store  # noqa: E402
 from .game import MAX_PLAYERS, Room, new_code  # noqa: E402
 from .samples import SAMPLES, sample_profile  # noqa: E402
 
@@ -64,6 +64,10 @@ async def _saver() -> None:
     while True:
         await asyncio.sleep(SAVE_EVERY)
         now = time.time()
+        if demo_songs.dirty():
+            snap = demo_songs.snapshot()
+            if await store.save(snap):
+                demo_songs.mark_saved(snap["version"])
         for code, room in list(rooms.items()):
             room.tick()
             idle = now - room.touched
@@ -81,7 +85,13 @@ async def _saver() -> None:
 
 @contextlib.asynccontextmanager
 async def lifespan(_: FastAPI):
+    demo_songs.load_file()
+    # Find the clips before class needs them; a failed lookup retries on the next /demo.
+    asyncio.create_task(demo_songs.resolve())
     for d in await store.load(time.time() - ROOM_TTL):
+        if d.get("code") == demo_songs.STORE_CODE:
+            demo_songs.restore(d)
+            continue
         try:
             room = Room.from_dict(d)
         except (TypeError, KeyError):
@@ -334,25 +344,84 @@ def create_room(request: Request):
     return {"code": code}
 
 
-# Class demo (P4e, 2026-11-30): the quiz is about these five, and the class
-# guesses. No real listening data for the team is saved anywhere, so each
-# name plays a sample listener's taste (backend/samples.py). Swap the
-# display names here; the right-hand side is which sample profile they get.
-DEMO_TEAM = [("Caleb", "Jordan"), ("Sam", "Sam"), ("Maia", "Maia"), ("Mia", "Mia"), ("Peridot", "Riley")]
-
-
+# Class demo (2026-11-30): ten hardcoded questions about these five
+# (backend/demo_songs.py), each playing a clip out loud on the projector while
+# the class votes from their phones.
 @app.post("/api/demo")
-def create_demo(request: Request):
+async def create_demo(request: Request, background: BackgroundTasks):
     code = create_room(request)["code"]
     room = rooms[code]
-    by_name = {s["name"]: s for s in SAMPLES}
     with room.lock:
         room.demo = True
+        room.song_demo = True
         room.soundtrack = False
-        room.length = 12
-        for name, sample in DEMO_TEAM:
-            room.add_player(name, sample_profile(by_name[sample]), "sample", is_bot=True)
-    return {"code": code}
+        room.length = len(demo_songs.QUESTIONS)
+        # The projector joins first so it hosts; it plays the music and never guesses.
+        screen = room.add_player("Screen", {}, "guest", screen=True)
+        for name in demo_songs.PEOPLE:
+            room.add_player(name, {}, "sample", is_bot=True)
+    background.add_task(demo_songs.resolve)
+    return {"code": code, "pid": screen.id, "key": screen.key}
+
+
+class DemoClip(BaseModel):
+    name: str = Field(max_length=200)
+    artist: str = Field(max_length=200)
+    image: str | None = Field(default=None, max_length=500)
+    preview: str | None = Field(default=None, max_length=500)
+    itunes_id: int | None = None
+
+
+song_edits: dict[str, deque] = defaultdict(deque)
+
+
+def _limit(log: dict[str, deque], request: Request, n: int, msg: str = "Slow down a sec.") -> None:
+    hits = log[_ip(request)]
+    now = time.time()
+    while hits and now - hits[0] > 60:
+        hits.popleft()
+    if len(hits) >= n:
+        raise HTTPException(429, msg)
+    hits.append(now)
+
+
+@app.get("/api/demo/setlist")
+async def demo_setlist():
+    # A clip that couldn't be found at startup gets another try here.
+    try:
+        await asyncio.wait_for(demo_songs.resolve(), timeout=10)
+    except asyncio.TimeoutError:
+        pass
+    return demo_songs.view()
+
+
+@app.get("/api/demo/song-search")
+async def demo_song_search(request: Request, q: str):
+    if not q.strip() or len(q) > 100:
+        raise HTTPException(400, "Search for a song or an artist.")
+    _limit(searches, request, SEARCH_LIMIT)
+    try:
+        return await demo_songs.search(q.strip())
+    except (httpx.HTTPError, ValueError):
+        raise HTTPException(502, "Song search hiccuped. Try again.")
+
+
+@app.post("/api/demo/setlist/{qid}")
+def demo_pick(request: Request, qid: str, body: DemoClip):
+    _limit(song_edits, request, 60)
+    try:
+        demo_songs.pick(qid, body.name, body.artist, body.image, body.preview, body.itunes_id)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return demo_songs.view()
+
+
+@app.delete("/api/demo/setlist/{qid}")
+async def demo_unpick(request: Request, qid: str):
+    _limit(song_edits, request, 60)
+    demo_songs.unpick(qid)
+    await demo_songs.resolve()
+    return demo_songs.view()
 
 
 @app.post("/api/rooms/{code}/join-guest")
@@ -525,6 +594,8 @@ async def search(request: Request, q: str, kind: str = "artist"):
 def add_bots(code: str, body: Who):
     room = _room(code)
     _host(room, body.pid, body.key)
+    if room.song_demo:
+        raise HTTPException(400, "The song demo is only about the team.")
     used = {p.profile.get("_sample") for p in room.players.values()}
     added = 0
     for s in SAMPLES:
@@ -584,7 +655,9 @@ async def start(code: str, body: Who):
     room = _room(code)
     _host(room, body.pid, body.key)
     try:
-        questions = room.prepare()
+        if room.song_demo:
+            await demo_songs.resolve()
+        questions = room.prepare(pool=demo_songs.game_pool() if room.song_demo else None)
     except ValueError as e:
         raise HTTPException(400, str(e))
     if room.ai and ai.configured():

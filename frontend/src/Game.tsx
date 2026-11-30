@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { REACTIONS, type Option, type Player, type RoomState, type Track } from "./api";
 import { SongRound } from "./Soundtrack";
+import { ListenUp, NowPlaying } from "./SongDemo";
 import {
   Art,
   Avatar,
@@ -26,6 +27,8 @@ const STEPS = [
 type Props = {
   state: RoomState;
   isHost: boolean;
+  // Song demo projector: shows the game and plays the songs, never votes.
+  isScreen?: boolean;
   onAnswer: (id: string) => void;
   onPick: (t: Track) => void;
   onNext: () => void;
@@ -46,6 +49,13 @@ export function Game(props: Props) {
 }
 
 const RULES = {
+  songDemo: {
+    title: "Whose song is it?",
+    lines: [
+      "A song from one of the team's top songs plays out loud.",
+      "Vote for whose it is. Right answers score, faster ones score more.",
+    ],
+  },
   quiz: {
     title: "Stats Quiz",
     lines: [
@@ -72,7 +82,7 @@ function RoundRules({ state }: { state: RoomState }) {
   // Server time, so a phone that reloads mid-round doesn't get it again.
   if (closed === q.index || (q.elapsed ?? q.seconds - q.time_left) >= RULES_SECONDS)
     return null;
-  const r = song ? RULES.song : RULES.quiz;
+  const r = song ? RULES.song : state.song_demo ? RULES.songDemo : RULES.quiz;
   return (
     <RulesCard
       key={q.index}
@@ -84,7 +94,7 @@ function RoundRules({ state }: { state: RoomState }) {
   );
 }
 
-function Quiz({ state, isHost, onAnswer, onNext, onReact }: Props) {
+function Quiz({ state, isHost, isScreen = false, onAnswer, onNext, onReact }: Props) {
   const q = state.question;
   const [picked, setPicked] = useState<string | null>(null);
   const index = q?.index;
@@ -98,7 +108,9 @@ function Quiz({ state, isHost, onAnswer, onNext, onReact }: Props) {
   // In the class demo only the team can be the answer to "who".
   const choices = state.demo ? state.players.filter((p) => p.bot) : state.players;
   const last = q.index + 1 === q.total;
-  const canPick = !reveal && !locked && !q.about_me;
+  const canPick = !reveal && !locked && !q.about_me && !isScreen;
+  const songDemo = !!state.song_demo;
+  const voters = state.players.filter((p) => !p.bot && !p.screen).length;
 
   function lockIn() {
     if (!picked) return;
@@ -192,8 +204,16 @@ function Quiz({ state, isHost, onAnswer, onNext, onReact }: Props) {
                 <h2 className="font-ui text-[clamp(28px,3.9vw,58px)] font-medium leading-[1.03] tracking-[-0.02em]">
                   {q.text}
                 </h2>
+                {q.sub && (
+                  <p className="mt-3 font-mono text-[13px] tracking-[0.04em] text-mustard">
+                    {q.sub.toUpperCase()}
+                  </p>
+                )}
               </div>
             </div>
+
+            {songDemo && (isScreen ? <NowPlaying q={q} /> : !reveal && <ListenUp />)}
+            {songDemo && !isScreen && <MyRank state={state} />}
 
             {q.about_me && !reveal && (
               <p className="caps flex items-center gap-3 rounded-md bg-mustard px-4 py-3 text-[14px] text-ink">
@@ -238,7 +258,8 @@ function Quiz({ state, isHost, onAnswer, onNext, onReact }: Props) {
                       <Footer
                         reveal={!!reveal}
                         pickers={pickersOf(p.id)}
-                        idle={choices.length > 12 ? "" : `${p.score} pts${p.streak > 1 ? ` / x${p.streak} streak` : ""}`}
+                        counts={songDemo}
+                        idle={choices.length > 12 || songDemo ? "" : `${p.score} pts${p.streak > 1 ? ` / x${p.streak} streak` : ""}`}
                       />
                     </button>
                   </li>
@@ -276,7 +297,7 @@ function Quiz({ state, isHost, onAnswer, onNext, onReact }: Props) {
                   <span className="text-mute">WHY &nbsp;/&nbsp; </span>
                   {reveal.explain}
                 </p>
-                {(() => {
+                {!songDemo && (() => {
                   // P4d feedback (Davina): playtests needed in-person moments for
                   // people getting to know each other. The person a question was
                   // about gets the floor for a quick story before the host moves on.
@@ -323,6 +344,13 @@ function Quiz({ state, isHost, onAnswer, onNext, onReact }: Props) {
                   </p>
                 )}
               </div>
+            ) : isScreen ? (
+              <p className="mt-auto font-mono text-[12px] tracking-[0.06em] text-mute">
+                VOTES IN &nbsp;/&nbsp;{" "}
+                <span className="text-paper tabular-nums">
+                  {voters - q.waiting_on} OF {voters}
+                </span>
+              </p>
             ) : (
               <p className="mt-auto font-mono text-[12px] tracking-[0.06em] text-mute">
                 SELECTED &nbsp;/&nbsp;{" "}
@@ -346,6 +374,26 @@ function Quiz({ state, isHost, onAnswer, onNext, onReact }: Props) {
         </Button>
       </div>
     </Page>
+  );
+}
+
+/** A phone's own standing in the class demo: rank by right answers, then points. */
+function MyRank({ state }: { state: RoomState }) {
+  const ranked = state.players
+    .filter((p) => !p.bot && !p.screen)
+    .sort((a, b) => b.right - a.right || b.score - a.score);
+  const i = ranked.findIndex((p) => p.id === state.me);
+  if (i < 0) return null;
+  const me = ranked[i];
+  return (
+    <p className="flex items-center justify-between rounded-md border border-line px-4 py-2.5 font-mono text-[12px] tracking-[0.06em] text-paper">
+      <span>
+        YOU ARE <span className="text-mustard">#{i + 1}</span> OF {ranked.length}
+      </span>
+      <span className="tabular-nums">
+        {me.right} RIGHT / {me.score} PTS
+      </span>
+    </p>
   );
 }
 
@@ -419,12 +467,21 @@ function Footer({
   pickers,
   points,
   idle,
+  counts = false,
 }: {
   reveal: boolean;
   pickers: Player[];
   points?: number;
   idle: string;
+  // A whole class voting: a count reads on a projector, thirty names don't.
+  counts?: boolean;
 }) {
+  if (reveal && counts)
+    return (
+      <span className="mt-2 font-mono text-[11px] leading-snug tracking-[0.02em] opacity-85 sm:text-[12px]">
+        {pickers.length ? `${pickers.length} ${pickers.length === 1 ? "vote" : "votes"}` : "No votes"}
+      </span>
+    );
   if (!reveal)
     return idle ? (
       <span className="mt-3 font-mono text-[11px] tracking-[0.02em] opacity-75 sm:text-[12px]">
@@ -453,8 +510,9 @@ export function Sidebar({
   cta: { label: string; onClick?: () => void; disabled?: boolean };
 }) {
   const q = state.question!;
-  const board = [...state.players.filter((p) => !(state.demo && p.bot))]
-    .sort((a, b) => b.score - a.score)
+  const board = state.players
+    .filter((p) => !(state.demo && p.bot) && !p.screen)
+    .sort((a, b) => (state.song_demo ? b.right - a.right : 0) || b.score - a.score)
     .slice(0, 5);
   return (
     <aside className="flex flex-col gap-7 border-t border-line bg-app p-6 lg:border-l lg:border-t-0">
@@ -465,7 +523,7 @@ export function Sidebar({
         </p>
       </div>
 
-      <div className="hidden lg:block">
+      <div className={state.song_demo ? "hidden" : "hidden lg:block"}>
         <p className="font-mono text-[11px] tracking-[0.08em] text-mute">
           WORKFLOW
         </p>

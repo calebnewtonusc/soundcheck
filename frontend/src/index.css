@@ -169,7 +169,21 @@ progress.timer::-moz-progress-bar {
   }
 }
 
+/* The song demo's now-playing equalizer. */
+.eq {
+  animation: eq 620ms ease-in-out infinite alternate;
+}
+@keyframes eq {
+  from {
+    transform: scaleY(0.2);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .eq,
   .spin-slow,
   .rise,
   .swing,

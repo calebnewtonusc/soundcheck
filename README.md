@@ -18,6 +18,12 @@ Soundtrack came out of five user interviews on 2026-11-09. People liked it more 
 
 Your taste is saved on your phone, so the next room is one tap ("Join as Caleb").
 
+## Class demo
+
+`/demo` turns the device you open it on into the projector. It opens a room with a big QR code; the class scans it and joins with just a name. Press Start and ten questions run, two about each of Caleb, Maia, Sam, Mia and Kaylie: "Whose top song is ___?" and "Whose top 3 artists are ___?". A 30 second clip of the song plays out loud from the projector on every question while the class votes from their phones, 15 seconds a question. Each phone shows its own rank. The game ends on the podium (1st, 2nd and 3rd place by right answers, plus Most Consistent for the longest streak) and the full class ranking.
+
+The questions are hardcoded in `backend/demo_songs.py`. The clips are Apple's iTunes previews (no key needed), looked up when the server starts. `/demo/setlist` lists every question with its clip so you can listen through before class and swap any that landed on the wrong recording; swaps are kept in `data/demo_clips.json` and in Supabase when it's set up.
+
 ## Stack
 
 React + Vite + Tailwind in `frontend/`, FastAPI in `backend/`, stats.fm public profiles and the Spotify Web API for listening data and catalog search, MusicBrainz for genres (Spotify stopped returning them in February 2026), Supabase for room snapshots, Claude for the optional question wording. Installable as a home screen app.

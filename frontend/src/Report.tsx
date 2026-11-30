@@ -28,7 +28,10 @@ const DELAY = [
 type Props = { state: RoomState; isHost: boolean; onRematch: () => void };
 
 export function Report({ state, isHost, onRematch }: Props) {
-  const ranked = [...state.players.filter((p) => !(state.demo && p.bot))].sort((a, b) => b.score - a.score);
+  // The class demo ranks by right answers first; points (speed) break ties.
+  const ranked = state.players
+    .filter((p) => !(state.demo && p.bot) && !p.screen)
+    .sort((a, b) => (state.song_demo ? b.right - a.right : 0) || b.score - a.score);
   // Only a clear, nonzero leader "knows everyone's taste"; a 0-0 tie doesn't.
   const clearWinner =
     ranked.length > 0 &&
@@ -58,7 +61,7 @@ export function Report({ state, isHost, onRematch }: Props) {
           ))}
         </ul>
         <p className="display relative mt-6 text-center text-[clamp(44px,9vw,140px)] sm:whitespace-nowrap text-paper">
-          Game cards
+          {state.song_demo ? "The podium" : "Game cards"}
         </p>
       </section>
 
@@ -93,12 +96,14 @@ export function Report({ state, isHost, onRematch }: Props) {
                   </p>
                   <p className="mt-1 text-[clamp(15px,1.4vw,20px)] text-paper/80">
                     {/* A win with no quiz answers right came from Soundtrack votes. */}
-                    {i === 0 && clearWinner
+                    {state.song_demo
+                      ? `${pad(i + 1)} place`
+                      : i === 0 && clearWinner
                       ? p.right
                         ? "Knows everyone's taste"
                         : "Best taste in the room"
                       : `${pad(i + 1)} place`}{" "}
-                    &middot; {p.right} right
+                    &middot; {p.right}{state.song_demo && state.length ? ` of ${state.length}` : ""} right
                     {p.id === state.me ? " · you" : ""}
                   </p>
                 </div>
@@ -140,7 +145,7 @@ export function Report({ state, isHost, onRematch }: Props) {
           </Button>
         ) : (
           <p className="caps text-[18px]">
-            Waiting on {host?.name ?? "the host"} for the rematch.
+            Waiting on {host?.screen ? "the big screen" : (host?.name ?? "the host")} for the rematch.
           </p>
         )}
         <button

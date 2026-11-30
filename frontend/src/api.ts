@@ -11,6 +11,8 @@ export type Player = {
   right: number;
   answered: boolean;
   team: "red" | "blue" | null;
+  // Song demo: the projector. It hosts and plays the music, never guesses.
+  screen?: boolean;
 };
 
 export type Mode = "classic" | "wrapped" | "roadtrip" | "decades" | "genres";
@@ -57,6 +59,9 @@ export type RoomState = {
   soundtrack: boolean;
   // Class demo: bots are the quiz subjects, everyone else only guesses.
   demo?: boolean;
+  // Song demo (/demo): every question is "whose top song is this?" with the
+  // song playing on the projector.
+  song_demo?: boolean;
   me: string | null;
   team_scores?: { red: number; blue: number };
   season?: Season;
@@ -75,6 +80,9 @@ export type RoomState = {
     can_vote?: boolean;
     image: string | null;
     options: Option[];
+    // Song demo: the preview the projector plays, and the artist line.
+    audio?: string | null;
+    sub?: string;
     seconds: number;
     time_left: number;
     elapsed?: number;
@@ -99,6 +107,25 @@ export type RoomState = {
 };
 
 export type Creds = { pid: string; key: string };
+
+/** A song search result for the class demo, with Apple's 30 second preview when it has one. */
+export type DemoHit = { name: string; artist: string; album?: string; image: string | null; preview: string | null; itunes_id: number | null };
+/** One of the class demo's hardcoded questions and the clip it will play. */
+export type DemoQuestion = {
+  id: string;
+  person: string;
+  kind: "song" | "artists";
+  text: string;
+  sub: string;
+  name: string;
+  artist: string;
+  preview: string | null;
+  image: string | null;
+  track: string | null;
+  track_artist: string | null;
+  picked: boolean;
+};
+export type Setlist = { people: string[]; questions: DemoQuestion[] };
 
 export class ApiError extends Error {
   status: number;
@@ -146,7 +173,11 @@ export const api = {
   myProfile: (code: string, c: Creds) => post<Omit<Pass, "saved">>(`/api/rooms/${code}/my-profile`, c),
   create: () => post<{ code: string }>("/api/rooms", {}),
   state: (code: string, c: Creds | null) => call<RoomState>(`/api/rooms/${code}?${new URLSearchParams(c ? { pid: c.pid, key: c.key } : {})}`),
-  createDemo: () => post<{ code: string }>("/api/demo", {}),
+  createDemo: () => post<Creds & { code: string }>("/api/demo", {}),
+  setlist: () => call<Setlist>("/api/demo/setlist"),
+  demoSearch: (q: string) => call<DemoHit[]>(`/api/demo/song-search?${new URLSearchParams({ q })}`),
+  pickClip: (qid: string, hit: DemoHit) => post<Setlist>(`/api/demo/setlist/${qid}`, hit),
+  resetClip: (qid: string) => call<Setlist>(`/api/demo/setlist/${qid}`, { method: "DELETE" }),
   joinGuest: (code: string, name: string) => post<Creds>(`/api/rooms/${code}/join-guest`, { name }),
   joinSample: (code: string, name: string, recent: boolean) => post<Creds>(`/api/rooms/${code}/join-sample`, { name, recent }),
   bots: (code: string, c: Creds) => post<RoomState>(`/api/rooms/${code}/bots`, c),
