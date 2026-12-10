@@ -1,8 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useState,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ApiError,
   api,
@@ -22,15 +18,7 @@ import { savePass, type Profile, type Source } from "./profiles";
 import { TasteBuilder } from "./Taste";
 import { SongLobby, SongSpeaker, isScreen } from "./SongDemo";
 import { unlock } from "./stage";
-import {
-  Avatar,
-  Bubble,
-  Button,
-  Page,
-  Slide,
-  Star,
-  Toast,
-} from "./ui";
+import { Avatar, Bubble, Button, Page, Slide, Star, Toast } from "./ui";
 
 // One poll a second: fast enough that a reveal lands on every phone in the
 // same beat, cheap enough for a room of twenty on one instance.
@@ -195,7 +183,9 @@ export function Room({ code }: { code: string }) {
           onSettings={(s) => act(() => api.settings(code, creds, s))}
           onShuffle={() => act(() => api.shuffleTeams(code, creds))}
           onKick={(pid) => act(() => api.kick(code, creds, pid))}
-          onTaste={(source, profile) => act(() => api.updateProfile(code, creds, source, profile))}
+          onTaste={(source, profile) =>
+            act(() => api.updateProfile(code, creds, source, profile))
+          }
           onLeave={async () => {
             await act(() => api.leave(code, creds));
             clearCreds(code);
@@ -241,13 +231,17 @@ function DemoInvite({ link, team }: { link: string; team: string[] }) {
         className="w-[min(100%,280px)] rounded-md bg-white p-3"
         aria-label={`QR code for ${link}`}
         role="img"
-        dangerouslySetInnerHTML={{ __html: qr.createSvgTag({ scalable: true, margin: 0 }) }}
+        dangerouslySetInnerHTML={{
+          __html: qr.createSvgTag({ scalable: true, margin: 0 }),
+        }}
       />
       <p className="caps text-[clamp(15px,1.5vw,20px)] leading-snug">
-        Scan or go to {link.replace(/^https?:\/\//, "")}. Just your name, no music needed.
+        Scan or go to {link.replace(/^https?:\/\//, "")}. Just your name, no
+        music needed.
       </p>
       <p className="font-mono text-[12px] leading-relaxed opacity-85">
-        The quiz is about {team.join(", ")}. Their tastes are sample listener profiles, not their real Spotify.
+        The quiz is about {team.join(", ")}. Their tastes are sample listener
+        profiles, not their real Spotify.
       </p>
     </div>
   );
@@ -322,6 +316,53 @@ function Chip({
   );
 }
 
+/* What the night is for and how you win, before anyone taps Start. Our
+   11/30 presentation feedback: people didn't know the point or the rules
+   until they were already in a question. */
+function HowItGoes({ soundtrack }: { soundtrack: boolean }) {
+  const steps = [
+    {
+      title: "Stats Quiz",
+      line: "Guess whose music it is. 100 for a right answer, up to 50 more for speed.",
+    },
+    ...(soundtrack
+      ? [
+          {
+            title: "Soundtrack",
+            line: "Pick a song for the moment, then vote without knowing whose is whose. Every vote is 100.",
+          },
+        ]
+      : []),
+    {
+      title: "Game cards",
+      line: "Most points wins, and you leave with a card for the group chat.",
+    },
+  ];
+  return (
+    <section
+      aria-label="How it goes"
+      className="mx-auto mt-8 max-w-[1100px] rounded-md border-2 border-cream/40 p-5 sm:p-6"
+    >
+      <p className="text-[18px] leading-snug sm:text-[20px]">
+        The point: find out something you didn&rsquo;t know about the people in
+        this room.
+      </p>
+      <ol
+        className={`mt-5 grid gap-4 sm:gap-6 ${soundtrack ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}
+      >
+        {steps.map((s, i) => (
+          <li key={s.title}>
+            <p className="caps text-[16px]">
+              {i + 1}. {s.title}
+            </p>
+            <p className="mt-1 text-[15px] leading-snug opacity-90">{s.line}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 function Lobby({
   state,
   isHost,
@@ -379,7 +420,9 @@ function Lobby({
           to the test
         </h2>
 
-        <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <HowItGoes soundtrack={state.soundtrack && !state.demo} />
+
+        <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div className="flex flex-col gap-6">
             <div>
               <p className="caps text-[15px] opacity-80">Room code</p>
@@ -387,7 +430,12 @@ function Lobby({
                 {state.code}
               </p>
             </div>
-            {state.demo && <DemoInvite link={link} team={state.players.filter((p) => p.bot).map((p) => p.name)} />}
+            {state.demo && (
+              <DemoInvite
+                link={link}
+                team={state.players.filter((p) => p.bot).map((p) => p.name)}
+              />
+            )}
             {isHost ? (
               <>
                 <p className="caps text-[clamp(15px,1.5vw,20px)] leading-snug opacity-90">
@@ -416,7 +464,9 @@ function Lobby({
                 <Button variant="ghost" onClick={invite} className="self-start">
                   {copied ? "Link copied" : "Invite friends"}
                 </Button>
-                <p className="caps mt-2 border-t-2 border-cream/25 pt-6 text-[14px] opacity-80">Game settings</p>
+                <p className="caps mt-2 border-t-2 border-cream/25 pt-6 text-[14px] opacity-80">
+                  Game settings
+                </p>
                 <fieldset>
                   <legend className="caps mb-3 text-[14px] opacity-80">
                     Mode
@@ -460,7 +510,9 @@ function Lobby({
                   {!state.demo && (
                     <Chip
                       on={state.soundtrack}
-                      onClick={() => onSettings({ soundtrack: !state.soundtrack })}
+                      onClick={() =>
+                        onSettings({ soundtrack: !state.soundtrack })
+                      }
                     >
                       Soundtrack finale {state.soundtrack ? "on" : "off"}
                     </Chip>
@@ -487,9 +539,9 @@ function Lobby({
                 </div>
                 {state.soundtrack && !state.demo && (
                   <p className="font-mono text-[12px] leading-relaxed opacity-80">
-                    After the quiz: 3 Soundtrack rounds. A moment drops, everyone
-                    picks a song from their own top songs, and the room votes on
-                    the anonymous picks.
+                    After the quiz: 3 Soundtrack rounds. A moment drops,
+                    everyone picks a song from their own top songs, and the room
+                    votes on the anonymous picks.
                   </p>
                 )}
                 {state.ai && (
@@ -502,30 +554,40 @@ function Lobby({
               </>
             ) : (
               <>
-              <Button variant="ghost" onClick={invite} className="self-start">
-                {copied ? "Link copied" : "Invite friends"}
-              </Button>
-              <p className="caps text-[18px] leading-snug">
-                {state.players.length} in the room. Waiting for{" "}
-                {host?.name ?? "the host"} to start {[8, 11, 18].includes(state.length) ? "an" : "a"} {state.length}-question{" "}
-                {mode.label} game
-                {state.teams ? " in teams" : ""}
-                {state.soundtrack && !state.demo ? ", then Soundtrack" : ""}.
-              </p>
+                <Button variant="ghost" onClick={invite} className="self-start">
+                  {copied ? "Link copied" : "Invite friends"}
+                </Button>
+                <p className="caps text-[18px] leading-snug">
+                  {state.players.length} in the room. Waiting for{" "}
+                  {host?.name ?? "the host"} to start{" "}
+                  {[8, 11, 18].includes(state.length) ? "an" : "a"}{" "}
+                  {state.length}-question {mode.label} game
+                  {state.teams ? " in teams" : ""}
+                  {state.soundtrack && !state.demo ? ", then Soundtrack" : ""}.
+                </p>
               </>
             )}
             {state.season && state.season.games > 0 && (
               <div className="rounded-md border-2 border-cream/40 p-4">
                 <p className="caps text-[14px] opacity-80">
-                  Season standings &middot; {state.season.games} {state.season.games === 1 ? "game" : "games"}
+                  Season standings &middot; {state.season.games}{" "}
+                  {state.season.games === 1 ? "game" : "games"}
                 </p>
                 <ol className="mt-3 flex flex-col gap-1.5">
                   {state.season.table.slice(0, 6).map((r, i) => (
-                    <li key={r.id} className={`flex items-baseline gap-3 ${r.here ? "" : "opacity-60"}`}>
-                      <span className="font-mono text-[12px] opacity-70">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="font-cond flex-1 truncate text-[24px] uppercase leading-none">{r.name}</span>
+                    <li
+                      key={r.id}
+                      className={`flex items-baseline gap-3 ${r.here ? "" : "opacity-60"}`}
+                    >
+                      <span className="font-mono text-[12px] opacity-70">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span className="font-cond flex-1 truncate text-[24px] uppercase leading-none">
+                        {r.name}
+                      </span>
                       <span className="font-mono text-[12px]">
-                        {r.wins} {r.wins === 1 ? "win" : "wins"} / {r.points} pts
+                        {r.wins} {r.wins === 1 ? "win" : "wins"} / {r.points}{" "}
+                        pts
                       </span>
                     </li>
                   ))}
@@ -538,14 +600,24 @@ function Lobby({
                   You're in as {me.name} with {SOURCE_LABEL[me.source]}.
                 </p>
                 <div className="flex flex-wrap gap-x-5 gap-y-2">
-                  {me.source !== "guest" && <>
-                  <button type="button" onClick={() => setEditing("picks")} className="press caps text-[13px] underline underline-offset-4 opacity-85 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-cream">
-                    Update my picks
-                  </button>
-                  <button type="button" onClick={() => setEditing("export")} className="press caps text-[13px] underline underline-offset-4 opacity-85 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-cream">
-                    Upload Spotify data
-                  </button>
-                  </>}
+                  {me.source !== "guest" && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setEditing("picks")}
+                        className="press caps text-[13px] underline underline-offset-4 opacity-85 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-cream"
+                      >
+                        Update my picks
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditing("export")}
+                        className="press caps text-[13px] underline underline-offset-4 opacity-85 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-cream"
+                      >
+                        Upload Spotify data
+                      </button>
+                    </>
+                  )}
                   <button
                     onClick={onLeave}
                     className="press caps text-[13px] underline underline-offset-4 opacity-75 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-cream"
@@ -556,7 +628,11 @@ function Lobby({
               </div>
             )}
             {editing && (
-              <div role="dialog" aria-label="Update your taste" className="fixed inset-0 z-40 flex items-end justify-center bg-ink/70 p-3 sm:items-center">
+              <div
+                role="dialog"
+                aria-label="Update your taste"
+                className="fixed inset-0 z-40 flex items-end justify-center bg-ink/70 p-3 sm:items-center"
+              >
                 <div className="grain max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-[22px] bg-red p-6 text-cream">
                   <p className="display mb-5 text-[32px]">Update your taste</p>
                   <TasteBuilder
@@ -564,7 +640,15 @@ function Lobby({
                     onCancel={() => setEditing(null)}
                     onDone={async (r) => {
                       await onTaste(r.source, r.profile);
-                      if (me) savePass({ name: me.name, avatar: me.avatar, source: r.source, profile: r.profile, saved: Date.now(), through: r.through });
+                      if (me)
+                        savePass({
+                          name: me.name,
+                          avatar: me.avatar,
+                          source: r.source,
+                          profile: r.profile,
+                          saved: Date.now(),
+                          through: r.through,
+                        });
                       setEditing(null);
                     }}
                   />
